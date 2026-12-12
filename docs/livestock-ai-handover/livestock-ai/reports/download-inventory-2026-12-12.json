@@ -1,0 +1,71 @@
+{
+  "github_ajitsingh98": {
+    "images": 3073,
+    "bytes": 111579133,
+    "extensions": {
+      ".jpg": 3056,
+      ".png": 17
+    },
+    "classes": {
+      "Alambadi Cow": 93,
+      "Amritmahal Cow": 95,
+      "Banni Buffalo": 36,
+      "Bargur Cow": 60,
+      "Dangi Cow": 84,
+      "Deoni Cow": 103,
+      "Gir Cow": 250,
+      "Hallikar Cow": 186,
+      "Jaffrabadi Buffalo": 102,
+      "Kangayam Cow": 116,
+      "Kankrej Cow": 178,
+      "Kasaragod Cow": 95,
+      "Kenkatha Cow": 56,
+      "Kherigarh Cow": 36,
+      "Malnad gidda Cow": 107,
+      "Mehsana Buffalo": 96,
+      "Nagori Cow": 89,
+      "Nagpuri Buffalo": 220,
+      "Nili ravi Buffalo": 92,
+      "Nimari Cow": 87,
+      "Pulikulam Cow": 127,
+      "Rathi Cow": 148,
+      "Sahiwal Cow": 240,
+      "Shurti Buffalo": 60,
+      "Tharparkar Cow": 221,
+      "Umblachery Cow": 79,
+      "assets": 1,
+      "cnn": 3,
+      "comparison": 2,
+      "figures": 2,
+      "mlp": 3,
+      "resnet": 3,
+      "vit": 3
+    }
+  },
+  "kaggle_pakistan_cow": {
+    "images": 2167,
+    "bytes": 662416892,
+    "extensions": {
+      ".jpg": 1899,
+      ".png": 257,
+      ".webp": 6,
+      ".jpeg": 5
+    },
+    "classes": {
+      "brahman": 191,
+      "brahman cross": 98,
+      "cholistani": 220,
+      "cholistani cross": 500,
+      "dhani": 96,
+      "fresian": 69,
+      "fresian cross": 176,
+      "kankarej": 79,
+      "sahiwal": 178,
+      "sahiwal cross": 226,
+      "sibbi": 138,
+      "unidentified (mixed)": 196
+    }
+  },
+  "exact_duplicate_images_across_both": 118,
+  "unique_images_by_sha256": 5122
+}

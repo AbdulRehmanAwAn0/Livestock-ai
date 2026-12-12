@@ -1,0 +1,196 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentLanguage, getCurrentUser } from "@/lib/auth";
+import { getTranslations } from "@/lib/i18n";
+import { getUserStats } from "@/lib/stats";
+import GoalChart from "@/components/GoalChart";
+
+// Protected page: baghair login ke /login par redirect karega
+export default async function DashboardPage() {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const lang = await getCurrentLanguage(user);
+  const t = getTranslations(lang).dashboard;
+  const stats = await getUserStats(user.id);
+
+  const goalLabels = {
+    milk: t.milkGoal,
+    breeding: t.breedingGoal,
+    weight: t.weightGoal,
+  };
+
+  return (
+    <div
+      dir={lang === "ur" ? "rtl" : "ltr"}
+      className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-12"
+    >
+      {/* Header Card */}
+      <div className="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-8">
+        <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+          {t.badge}
+        </span>
+        <h1 className="mt-3 text-2xl font-bold text-stone-900 sm:text-3xl">
+          {t.welcome}, {user.name}
+        </h1>
+        <p className="mt-1 text-sm text-stone-600">
+          {t.signedInAs}{" "}
+          <span className="font-medium text-stone-800">{user.email}</span>
+        </p>
+
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link
+            href="/scan"
+            className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
+          >
+            {t.newScan}
+          </Link>
+          <Link
+            href="/animals"
+            className="rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-100"
+          >
+            {t.manageAnimals}
+          </Link>
+          <Link
+            href="/history"
+            className="rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-100"
+          >
+            {t.viewHistory}
+          </Link>
+        </div>
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Link
+          href="/animals"
+          className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition-colors hover:border-emerald-300"
+        >
+          <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+            {t.totalAnimals}
+          </p>
+          <p className="mt-2 text-3xl font-bold text-stone-900">
+            {stats.totalAnimals}
+          </p>
+          <p className="mt-1 text-xs font-medium text-emerald-700">
+            {t.viewAnimals} &rarr;
+          </p>
+        </Link>
+
+        <Link
+          href="/history"
+          className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition-colors hover:border-emerald-300"
+        >
+          <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+            {t.totalScans}
+          </p>
+          <p className="mt-2 text-3xl font-bold text-stone-900">
+            {stats.totalScans}
+          </p>
+          <p className="mt-1 text-xs font-medium text-emerald-700">
+            {t.openHistory} &rarr;
+          </p>
+        </Link>
+
+        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+          <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+            {t.weeklyScans}
+          </p>
+          <p className="mt-2 text-3xl font-bold text-stone-900">
+            {stats.weeklyScans}
+          </p>
+          <p className="mt-1 text-xs text-stone-500">{t.last7Days}</p>
+        </div>
+
+        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+          <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+            {t.byGoal}
+          </p>
+          <div className="mt-2 space-y-1 text-xs text-stone-700">
+            <div className="flex justify-between">
+              <span>{t.milkGoal}</span>
+              <span className="font-bold">{stats.goalCounts.milk}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>{t.breedingGoal}</span>
+              <span className="font-bold">{stats.goalCounts.breeding}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>{t.weightGoal}</span>
+              <span className="font-bold">{stats.goalCounts.weight}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Chart & Recent 5 Scans */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+          <h2 className="text-base font-bold text-stone-900">{t.chartTitle}</h2>
+          <p className="mt-0.5 text-xs text-stone-500">{t.chartSubtitle}</p>
+          <div className="mt-4">
+            <GoalChart goalCounts={stats.goalCounts} />
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold text-stone-900">
+              {t.recentTitle}
+            </h2>
+            <Link
+              href="/history"
+              className="text-xs font-semibold text-emerald-700 hover:underline"
+            >
+              {t.seeAll}
+            </Link>
+          </div>
+
+          {stats.recentScans.length === 0 ? (
+            <div className="mt-4 rounded-xl border border-dashed border-stone-200 bg-stone-50/70 p-6 text-center">
+              <p className="text-sm font-medium text-stone-700">{t.noScans}</p>
+              <p className="mt-1 text-xs text-stone-500">{t.noScansDesc}</p>
+              <Link
+                href="/scan"
+                className="mt-4 inline-flex rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+              >
+                {t.startFirstScan}
+              </Link>
+            </div>
+          ) : (
+            <ul className="mt-4 divide-y divide-stone-100">
+              {stats.recentScans.map((scan) => (
+                <li key={scan.id}>
+                  <Link
+                    href={`/history/${scan.id}`}
+                    className="flex items-center justify-between gap-3 py-3 transition-colors hover:bg-stone-50"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-stone-900">
+                        <span className="capitalize">{scan.species}</span> &bull;{" "}
+                        {scan.breed}
+                      </p>
+                      <p className="text-xs text-stone-500">
+                        {goalLabels[scan.goal] || scan.goal} &bull; Wanda:{" "}
+                        {scan.wandaKg} kg/day
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-xs text-stone-500">
+                      {new Date(scan.createdAt).toLocaleDateString("en-PK", {
+                        day: "numeric",
+                        month: "short",
+                      })}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
