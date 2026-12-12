@@ -23,7 +23,7 @@ A mobile-friendly full-stack web app for Pakistani dairy farmers to identify cow
 - **Framework:** Next.js 16 (App Router, JavaScript)
 - **Styling:** Tailwind CSS
 - **Database:** MongoDB Atlas with Mongoose
-- **AI Vision:** Google Gemini API (`gemini-2.5-flash`) with Zod schema validation
+- **AI Vision:** Google Gemini API (`gemini-3.5-flash-lite`) with Zod schema validation
 - **Charts:** Chart.js (`chart.js` + `react-chartjs-2`)
 - **Auth:** `bcryptjs` + HMAC-SHA256 `httpOnly` cookie sessions
 - **Deployment:** Vercel
@@ -53,7 +53,7 @@ A mobile-friendly full-stack web app for Pakistani dairy farmers to identify cow
    MONGODB_URI=your_mongodb_atlas_connection_string
    AUTH_SECRET=your_long_random_secret_string
    GEMINI_API_KEY=your_google_ai_studio_key
-   AI_MODEL=gemini-2.5-flash
+   AI_MODEL=gemini-3.5-flash-lite
    ```
 3. Run diet engine unit tests:
    ```bash

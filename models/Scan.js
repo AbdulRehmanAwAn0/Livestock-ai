@@ -68,7 +68,7 @@ const ScanSchema = new mongoose.Schema({
   },
   aiModel: {
     type: String,
-    default: "gemini-2.5-flash",
+    default: "gemini-3.5-flash-lite",
   },
   feedback: {
     type: String,

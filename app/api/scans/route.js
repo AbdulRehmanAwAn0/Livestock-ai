@@ -193,7 +193,7 @@ export async function POST(request) {
         manualFallbackUsed,
         formData,
         dietPlan,
-        aiModel: process.env.AI_MODEL || "gemini-2.5-flash",
+        aiModel: process.env.AI_MODEL || "gemini-3.5-flash-lite",
         feedback: null,
       });
 
