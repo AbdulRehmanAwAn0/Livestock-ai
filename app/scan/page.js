@@ -6,7 +6,8 @@ import Animal from "@/models/Animal";
 import ScanClient from "@/components/ScanClient";
 
 // Protected page: baghair login /login par redirect
-export default async function ScanPage() {
+export default async function ScanPage({ searchParams }) {
+  const params = await searchParams;
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
@@ -42,7 +43,7 @@ export default async function ScanPage() {
         <p className="mt-1 text-sm text-stone-600">{t.subtitle}</p>
       </div>
 
-      <ScanClient animals={animals} />
+      <ScanClient animals={animals} initialManual={params?.manual === "1"} />
     </div>
   );
 }

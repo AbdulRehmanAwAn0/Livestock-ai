@@ -36,7 +36,7 @@ function compressImageInBrowser(file) {
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, width, height);
 
-        const outMime = file.type === "image/png" ? "image/png" : "image/jpeg";
+        const outMime = "image/jpeg"; // hamesha JPEG: PNG base64 Vercel body limit se bara ho sakta hai
         const fullDataUrl = canvas.toDataURL(outMime, 0.82);
 
         // 2. Small thumbnail (max 240px) for MongoDB Scan history
@@ -71,7 +71,7 @@ function compressImageInBrowser(file) {
   });
 }
 
-export default function ScanClient({ animals = [] }) {
+export default function ScanClient({ animals = [], initialManual = false }) {
   const [selectedAnimalId, setSelectedAnimalId] = useState("");
   const [fileSizeBytes, setFileSizeBytes] = useState(0);
   const [mimeType, setMimeType] = useState("image/jpeg");
@@ -80,13 +80,13 @@ export default function ScanClient({ animals = [] }) {
   const [thumbnailDataUrl, setThumbnailDataUrl] = useState("");
 
   // Step states: "upload" | "form" | "result"
-  const [step, setStep] = useState("upload");
+  const [step, setStep] = useState(initialManual ? "form" : "upload");
   const [analyzing, setAnalyzing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const [aiResult, setAiResult] = useState(null);
-  const [needsManualFallback, setNeedsManualFallback] = useState(false);
+  const [aiResult, setAiResult] = useState(initialManual ? { species: "unknown", breed: "Mixed/Unknown", confidence: 0, visibleFeatures: [], warning: "Manual entry selected." } : null);
+  const [needsManualFallback, setNeedsManualFallback] = useState(initialManual);
   const [savedScan, setSavedScan] = useState(null);
 
   // Animal details form state
@@ -184,7 +184,7 @@ export default function ScanClient({ animals = [] }) {
 
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Could not analyze photo.");
+        setError((data.error || "Could not analyze photo.") + " You can continue with manual entry below.");
         return;
       }
 
@@ -208,6 +208,10 @@ export default function ScanClient({ animals = [] }) {
   async function handleGenerateDiet(e) {
     e.preventDefault();
     setError("");
+    if (ageYears === "" || weightKg === "" || Number(weightKg) < 20) {
+      setError("Please enter age and a valid weight (at least 20 kg) to generate the diet plan.");
+      return;
+    }
     setSaving(true);
 
     try {
@@ -247,6 +251,13 @@ export default function ScanClient({ animals = [] }) {
     } finally {
       setSaving(false);
     }
+  }
+
+  function startManualEntry() {
+    setError("");
+    setAiResult({ species: "unknown", breed: "Mixed/Unknown", confidence: 0, visibleFeatures: [], warning: "Manual entry selected." });
+    setNeedsManualFallback(true);
+    setStep("form");
   }
 
   function handleReset() {
@@ -330,6 +341,9 @@ export default function ScanClient({ animals = [] }) {
             className="w-full rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 disabled:opacity-60"
           >
             {analyzing ? "Analyzing photo with AI..." : "Analyze Photo"}
+          </button>
+          <button type="button" onClick={startManualEntry} className="w-full rounded-xl border border-emerald-700 bg-white px-5 py-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">
+            No photo? Enter details manually & get diet plan
           </button>
         </div>
       )}

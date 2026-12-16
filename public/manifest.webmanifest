@@ -1,0 +1,10 @@
+{
+  "name": "NutriHerd",
+  "short_name": "NutriHerd",
+  "description": "The right feed for every animal, from a single photo.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b2e1f",
+  "theme_color": "#0b2e1f",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

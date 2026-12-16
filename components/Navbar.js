@@ -42,24 +42,24 @@ export default function Navbar({ user, lang = "en" }) {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-stone-200 bg-white/95 backdrop-blur-sm">
-      <nav className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0b2e1f]/95 backdrop-blur-md">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
         {/* Brand Logo / Name */}
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2 text-base font-bold tracking-tight text-emerald-800 sm:text-lg"
+          className="flex shrink-0 items-center gap-2 text-base font-bold tracking-tight text-[#f7f3e8] sm:text-xl"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-xs font-bold text-white sm:text-sm">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f97316] text-xs font-black text-white sm:text-sm">
             LA
           </span>
-          <span>Livestock AI</span>
+          <span>Nutri<span className="text-[#fb923c]">Herd</span></span>
         </Link>
 
         {/* Desktop Links */}
         <div className="hidden items-center gap-5 sm:flex">
           <Link
             href="/"
-            className="text-sm font-medium text-stone-700 transition-colors hover:text-emerald-700"
+            className="text-sm font-medium text-emerald-50/90 transition-colors hover:text-[#fb923c]"
           >
             {t.home}
           </Link>
@@ -68,25 +68,25 @@ export default function Navbar({ user, lang = "en" }) {
             <>
               <Link
                 href="/dashboard"
-                className="text-sm font-medium text-stone-700 transition-colors hover:text-emerald-700"
+                className="text-sm font-medium text-emerald-50/90 transition-colors hover:text-[#fb923c]"
               >
                 {t.dashboard}
               </Link>
               <Link
                 href="/scan"
-                className="text-sm font-medium text-stone-700 transition-colors hover:text-emerald-700"
+                className="text-sm font-medium text-emerald-50/90 transition-colors hover:text-[#fb923c]"
               >
                 {t.scan}
               </Link>
               <Link
                 href="/history"
-                className="text-sm font-medium text-stone-700 transition-colors hover:text-emerald-700"
+                className="text-sm font-medium text-emerald-50/90 transition-colors hover:text-[#fb923c]"
               >
                 {t.history}
               </Link>
               <Link
                 href="/animals"
-                className="text-sm font-medium text-stone-700 transition-colors hover:text-emerald-700"
+                className="text-sm font-medium text-emerald-50/90 transition-colors hover:text-[#fb923c]"
               >
                 {t.animals}
               </Link>
@@ -94,7 +94,7 @@ export default function Navbar({ user, lang = "en" }) {
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="rounded-lg border border-stone-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-stone-700 transition-colors hover:bg-stone-100 disabled:opacity-60"
+                className="rounded-full border border-white/25 px-3.5 py-1.5 text-sm font-semibold text-emerald-50 transition-colors hover:bg-white/10 disabled:opacity-60"
               >
                 {loggingOut ? t.loggingOut : t.logout}
               </button>
@@ -103,13 +103,13 @@ export default function Navbar({ user, lang = "en" }) {
             <>
               <Link
                 href="/login"
-                className="text-sm font-medium text-stone-700 transition-colors hover:text-emerald-700"
+                className="text-sm font-medium text-emerald-50/90 transition-colors hover:text-[#fb923c]"
               >
                 {t.login}
               </Link>
               <Link
                 href="/register"
-                className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
+                className="rounded-full bg-[#f97316] px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-[#ea580c]"
               >
                 {t.register}
               </Link>
@@ -121,7 +121,7 @@ export default function Navbar({ user, lang = "en" }) {
             onClick={handleLanguageToggle}
             disabled={switchingLang}
             title="Switch Language"
-            className="rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-60"
+            className="rounded-full border border-white/25 px-2.5 py-1.5 text-xs font-semibold text-emerald-50 hover:bg-white/10 disabled:opacity-60"
           >
             {lang === "en" ? "اردو" : "EN"}
           </button>
@@ -133,7 +133,7 @@ export default function Navbar({ user, lang = "en" }) {
             type="button"
             onClick={handleLanguageToggle}
             disabled={switchingLang}
-            className="rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-60"
+            className="rounded-full border border-white/25 px-2.5 py-1.5 text-xs font-semibold text-emerald-50 hover:bg-white/10 disabled:opacity-60"
           >
             {lang === "en" ? "اردو" : "EN"}
           </button>
@@ -143,7 +143,7 @@ export default function Navbar({ user, lang = "en" }) {
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle navigation menu"
             aria-expanded={menuOpen}
-            className="inline-flex items-center justify-center rounded-lg border border-stone-200 p-2 text-stone-700 hover:bg-stone-100"
+            className="inline-flex items-center justify-center rounded-lg border border-white/25 p-2 text-emerald-50 hover:bg-white/10"
           >
             {menuOpen ? (
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -160,12 +160,12 @@ export default function Navbar({ user, lang = "en" }) {
 
       {/* Mobile Dropdown Menu */}
       {menuOpen && (
-        <div className="border-t border-stone-200 bg-white px-4 py-3 sm:hidden">
+        <div className="border-t border-white/10 bg-[#0b2e1f] px-4 py-3 sm:hidden">
           <div className="flex flex-col gap-2">
             <Link
               href="/"
               onClick={() => setMenuOpen(false)}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-emerald-50 hover:bg-white/10"
             >
               {t.home}
             </Link>
@@ -175,28 +175,28 @@ export default function Navbar({ user, lang = "en" }) {
                 <Link
                   href="/dashboard"
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-emerald-50 hover:bg-white/10"
                 >
                   {t.dashboard}
                 </Link>
                 <Link
                   href="/scan"
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-emerald-50 hover:bg-white/10"
                 >
                   {t.scan}
                 </Link>
                 <Link
                   href="/history"
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-emerald-50 hover:bg-white/10"
                 >
                   {t.history}
                 </Link>
                 <Link
                   href="/animals"
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-emerald-50 hover:bg-white/10"
                 >
                   {t.animals}
                 </Link>
@@ -204,7 +204,7 @@ export default function Navbar({ user, lang = "en" }) {
                   type="button"
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-left text-sm font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-60"
+                  className="rounded-lg border border-white/25 px-3 py-2 text-left text-sm font-semibold text-emerald-50 hover:bg-white/10 disabled:opacity-60"
                 >
                   {loggingOut ? t.loggingOut : t.logout}
                 </button>
@@ -214,14 +214,14 @@ export default function Navbar({ user, lang = "en" }) {
                 <Link
                   href="/login"
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-emerald-50 hover:bg-white/10"
                 >
                   {t.login}
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-lg bg-emerald-700 px-3 py-2 text-center text-sm font-semibold text-white hover:bg-emerald-800"
+                  className="rounded-full bg-[#f97316] px-3 py-2 text-center text-sm font-bold text-white hover:bg-[#ea580c]"
                 >
                   {t.register}
                 </Link>

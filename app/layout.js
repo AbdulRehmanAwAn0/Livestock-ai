@@ -14,10 +14,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Livestock AI — Dairy Herd Identification & Diet Planner",
+  title: "NutriHerd — Har Janwar Ka Sahi Khana, Ek Photo Se",
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/icon.svg" },
   description:
-    "Identify cow and buffalo breeds from a photo and generate a daily feeding plan for Pakistani dairy farms.",
+    "NutriHerd identifies cow and buffalo breeds from one photo and builds a daily diet plan (wanda, green fodder, bhusa, minerals) for Pakistani dairy farmers. The right feed for every animal, from a single photo.",
 };
+
+export const viewport = { themeColor: "#0b2e1f" };
 
 export default async function RootLayout({ children }) {
   const user = await getCurrentUser();
@@ -28,9 +32,14 @@ export default async function RootLayout({ children }) {
       lang={lang}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-stone-50 text-stone-900">
+      <body className="min-h-full flex flex-col bg-[#f7f3e8] text-stone-900">
         <Navbar user={user} lang={lang} />
         <main className="flex-1">{children}</main>
+        <footer dir={lang === "ur" ? "rtl" : "ltr"} className="border-t border-emerald-950 bg-[#0b2e1f] px-4 py-6 text-center text-xs text-emerald-100/80">
+          {lang === "ur"
+            ? "NutriHerd — ہر جانور کا صحیح کھانا، ایک تصویر سے۔ پاکستانی ڈیری کسانوں کے لیے گائے اور بھینس کی پہچان اور خوراک کا پلان۔ یہ عمومی رہنمائی ہے؛ بیمار جانور کے لیے ویٹرنری ڈاکٹر سے مشورہ کریں۔"
+            : "NutriHerd — the right feed for every animal, from a single photo. Cow & buffalo identification and daily diet plans for Pakistani dairy farmers. General guidance only; consult a veterinary doctor for sick animals."}
+        </footer>
       </body>
     </html>
   );

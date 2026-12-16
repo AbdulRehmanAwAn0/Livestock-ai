@@ -26,7 +26,7 @@ Dataset hum sirf **testing/evaluation** ke liye istemal karenge (20-50 photos), 
 
 Sirf ye 2 cheezein download karo:
 
-1. **livestock-ai-handover.zip** (843 KB) — is mein project summary, reports, manifest CSV, scripts hain.
+1. **nutriherd-handover.zip** (843 KB) — is mein project summary, reports, manifest CSV, scripts hain.
 2. **PROJECT_SUMMARY_FOR_ANTIGRAVITY.md** — project ki mukammal summary (handover zip ke andar bhi hai).
 
 **5 dataset parts (1.22 GB images) ABHI download mat karo.** Wo sirf tab chahiye honge jab
@@ -61,7 +61,7 @@ Apne laptop par ek folder banao, masalan `D:\Projects\` ke andar.
 Antigravity mein **Open Folder** karke ye folder kholo. Phir Antigravity ke terminal mein:
 
 ```
-npx create-next-app@latest livestock-ai
+npx create-next-app@latest nutriherd
 ```
 
 Sawaloon ke jawab: TypeScript = No (JavaScript asaan hai), ESLint = Yes, Tailwind CSS = Yes,
@@ -69,7 +69,7 @@ src/ directory = No, App Router = Yes, import alias = default.
 
 Phir:
 ```
-cd livestock-ai
+cd nutriherd
 npm install mongoose zod bcryptjs
 npm run dev
 ```
@@ -81,7 +81,7 @@ project ke `docs/` folder mein rakh do. **Images project folder mein mat rakho.*
 ## STEP 4 — Final folder structure (PDF Section 11.2 ke mutabiq)
 
 ```
-livestock-ai/
+nutriherd/
   app/
     page.jsx                  (landing page)
     login/page.jsx
@@ -127,19 +127,19 @@ allow karo (Vercel ke liye zaroori hai), phir connection string copy karke MONGO
 
 ## STEP 6 — GitHub + Vercel pehle din hi connect karo (PDF ki sab se bari nasihat)
 
-1. github.com par empty repo banao: `livestock-ai`
+1. github.com par empty repo banao: `nutriherd`
 2. Terminal mein:
 ```
 git init
 git add .
 git commit -m "Initial Next.js setup"
 git branch -M main
-git remote add origin https://github.com/TUMHARA-USERNAME/livestock-ai.git
+git remote add origin https://github.com/TUMHARA-USERNAME/nutriherd.git
 git push -u origin main
 ```
 3. Vercel par **Add New -> Project**, repo import karo.
 4. Vercel **Environment Variables** mein .env.local wali saari values dalo.
-5. **Deploy** dabao. Tumhara live link ban jayega: `livestock-ai-xxxx.vercel.app`
+5. **Deploy** dabao. Tumhara live link ban jayega: `nutriherd-xxxx.vercel.app`
 
 Ab har `git push` par live site khud update hogi. Akhir mein deploy karne ki ghalti mat karna.
 

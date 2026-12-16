@@ -1,74 +1,79 @@
-# AI Livestock Assistant
+# NutriHerd 🌿
 
-**Live App (Vercel):** `https://your-livestock-ai.vercel.app` *(update with your deployed Vercel URL)*
+**Har janwar ka sahi khana, ek photo se.**
+*The right feed for every animal, from a single photo.*
 
-A mobile-friendly full-stack web app for Pakistani dairy farmers to identify cow and buffalo breeds from a photo and calculate a practical daily ration plan.
-
----
+NutriHerd is an AI dairy-nutrition web app for Pakistani farmers. Take one photo of a cow or buffalo, NutriHerd identifies the species and breed, then builds an exact daily diet plan — wanda, green fodder, bhusa and mineral mixture in kg/day — based on weight, milk yield, pregnancy status and goal (more milk, weight gain, or breeding). No photo? Manual entry gives the same plan.
 
 ## Features
 
-- **Photo Identification (Gemini Vision AI):** Detects species (`cow` / `buffalo` / `unknown`), Pakistan-focused breed (`Sahiwal`, `Cholistani`, `Nili-Ravi`, `Kundi`, `Friesian`, etc.), confidence score, and visual features.
-- **Manual-Entry Fallback:** Automatically opens a manual form when a photo is unclear or confidence is below 60% — never guesses.
-- **Rule-Based Diet Engine:** Calculates daily `kg/day` quantities for Wanda, Green Fodder, Bhusa, and Mineral Mixture (`75 g/day`) from deterministic nutrition formulas (`lib/diet.js`).
-- **User Accounts & Isolation:** Register, login, and logout with `bcryptjs` password hashing and `httpOnly` signed session cookies. Every user only sees their own animals and scans.
-- **Animal Profiles (CRUD):** Add, view, edit, and delete cow/buffalo records.
-- **Scan History & Dashboard:** Paginated history with species/goal filters, detail view, accuracy feedback (`Yes`/`No`), Chart.js goal breakdown, and weekly scan stats.
-- **Bilingual Toggle:** Switch between English (`EN`) and Urdu (`اردو`), saved to user preferences.
+- **AI photo identification** — Gemini vision detects species/breed with a confidence score; below 60% confidence the app asks for manual entry instead of guessing.
+- **Manual entry** — full diet plan without a photo; works even if the AI service is down.
+- **Diet rule engine** — feed quantities come from NutriHerd's own nutrition formulas (dry-matter based), never from LLM guessing.
+- **Pakistani breeds** — Sahiwal, Cholistani, Dhani, Friesian & crosses, Brahman, Kankrej, Tharparkar, Nili-Ravi, Kundi, Murrah, Surti.
+- **Farm records** — animal profiles, scan history and a dashboard with goal charts, private per user.
+- **Urdu + English** — full bilingual interface with RTL Urdu.
+- **Animated farm landing** — lightweight CSS/SVG scene, fast on low-end phones; no heavy 3D.
+
+## How it works
+
+```
+Photo upload → validate → Gemini vision (species, breed, confidence)
+→ farmer details (gender, age, weight, milk, pregnancy, goal)
+→ diet rule engine (dry matter → wanda → green fodder / bhusa → minerals)
+→ plan saved to history + dashboard
+```
+
+Example: a 400 kg cow giving 10 L/day on a milk goal gets dry matter 12.0 kg, wanda 5.5 kg, green fodder 21.2 kg, bhusa 3.1 kg, mineral mixture 75 g per day.
+
+## Tech stack
+
+- **Next.js** (App Router, JavaScript) + **Tailwind CSS**
+- **MongoDB Atlas** via Mongoose
+- **Gemini vision API** (`gemini-2.5-flash`) with structured JSON + Zod validation
+- Cookie-session auth with bcryptjs-hashed passwords, per-user data isolation
+- Deployed on **Vercel**
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env.local   # fill in your own values
+npm run dev
+```
+
+### Environment variables
+
+| Variable | What it is |
+|---|---|
+| `MONGODB_URI` | MongoDB Atlas connection string |
+| `AUTH_SECRET` | Long random string for signing session cookies |
+| `GEMINI_API_KEY` | API key from Google AI Studio |
+| `AI_MODEL` | `gemini-2.5-flash` |
+
+Never commit `.env.local` or real keys to GitHub. `.env.example` contains names only.
+
+## Tests
+
+```bash
+node scripts/test-diet.mjs   # diet engine test cases
+npm run lint
+npm run build
+```
+
+## Roadmap
+
+- Feed-cost calculator (rupees/day per animal)
+- Milk & weight tracking with trends
+- Breeding / pregnancy reminders
+- Goat & sheep support
+- Farmer and Farm paid plans (coming soon)
+- Urdu voice guidance
+
+## Disclaimer
+
+NutriHerd provides general feeding guidance for cows and buffaloes. It does not diagnose or treat illness — always consult a veterinary doctor for sick animals.
 
 ---
 
-## Tech Stack
-
-- **Framework:** Next.js 16 (App Router, JavaScript)
-- **Styling:** Tailwind CSS
-- **Database:** MongoDB Atlas with Mongoose
-- **AI Vision:** Google Gemini API (`gemini-3.5-flash-lite`) with Zod schema validation
-- **Charts:** Chart.js (`chart.js` + `react-chartjs-2`)
-- **Auth:** `bcryptjs` + HMAC-SHA256 `httpOnly` cookie sessions
-- **Deployment:** Vercel
-
----
-
-## 7-Step AI Pipeline (`POST /api/scans` & `lib/ai.js`)
-
-1. **Auth Check:** Verifies the logged-in user via `getCurrentUser()` (`401` if unauthenticated).
-2. **Input & File Validation:** Validates JPG/PNG type and max `5 MB` file size using Zod before any AI call (`400` on invalid files).
-3. **Daily Rate Limit:** Enforces a limit of `20 scans/day` per user (`429` when exceeded).
-4. **Image Preparation:** Browser resizes/compresses the image to max `1280px` and generates a `240px` thumbnail.
-5. **Vision Model Call:** `identifyAnimal()` in `lib/ai.js` sends the image to Gemini with `responseMimeType: "application/json"` and strict breed constraints.
-6. **Verify & Fallback:** Validates AI JSON against `aiPredictionSchema` (1 automatic retry on format mismatch). If `confidence < 0.6` or `species === "unknown"`, triggers manual entry.
-7. **Rule Engine, Store & Present:** Computes ration in `lib/diet.js`, saves the scan in MongoDB (`models/Scan.js`), and renders the diet table with feedback buttons.
-
----
-
-## Local Setup
-
-1. Clone the repository and install dependencies:
-   ```bash
-   npm install
-   ```
-2. Copy `.env.example` to `.env.local` and fill in your secrets:
-   ```env
-   MONGODB_URI=your_mongodb_atlas_connection_string
-   AUTH_SECRET=your_long_random_secret_string
-   GEMINI_API_KEY=your_google_ai_studio_key
-   AI_MODEL=gemini-3.5-flash-lite
-   ```
-3. Run diet engine unit tests:
-   ```bash
-   node scripts/test-diet.mjs
-   ```
-4. Start the development server:
-   ```bash
-   npm run dev
-   ```
-   Open `http://localhost:3000`.
-
----
-
-## Test Account (For Demo / Evaluation)
-
-- **Register a new account** at `/register` or use your seeded demo account:
-  - Email: `demo@livestock.pk` *(create on live app before submission)*
-  - Password: `DemoPassword123` *(update with your actual demo credentials)*
+Built by Abdul — solo project.
