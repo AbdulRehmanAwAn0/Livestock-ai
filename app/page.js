@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getCurrentLanguage, getCurrentUser } from "@/lib/auth";
 import { getTranslations } from "@/lib/i18n";
-import FarmScene from "@/components/FarmScene";
+import BreedCarousel from "@/components/BreedCarousel";
 
 const BREEDS = [
   "Sahiwal", "Cholistani", "Dhani", "Friesian", "Friesian Cross",
@@ -40,7 +40,7 @@ export default async function HomePage() {
             {t.badge} · Cow &amp; Buffalo · English / اردو
           </p>
           <div className="mt-10">
-            <FarmScene t={t} lang={lang} loggedIn={Boolean(user)} />
+            <BreedCarousel t={t} loggedIn={Boolean(user)} />
           </div>
         </div>
       </section>

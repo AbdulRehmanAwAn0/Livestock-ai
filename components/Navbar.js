@@ -50,7 +50,7 @@ export default function Navbar({ user, lang = "en" }) {
           className="flex shrink-0 items-center gap-2 text-base font-bold tracking-tight text-[#f7f3e8] sm:text-xl"
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f97316] text-xs font-black text-white sm:text-sm">
-            LA
+            NH
           </span>
           <span>Nutri<span className="text-[#fb923c]">Herd</span></span>
         </Link>

@@ -126,6 +126,80 @@ export default async function DashboardPage() {
         </div>
       </div>
 
+
+      {/* Daily Diet Plans: farmer dashboard par hi feed names + kg/day dekh sake */}
+      <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm sm:p-6">
+        <h2 className="text-base font-bold text-stone-900">{t.dietTitle}</h2>
+        <p className="mt-0.5 text-xs text-stone-500">{t.dietSubtitle}</p>
+
+        {stats.animalDietPlans.length === 0 ? (
+          <div className="mt-4 rounded-xl border border-dashed border-stone-200 bg-stone-50/70 p-6 text-center">
+            <p className="text-sm font-medium text-stone-700">{t.noAnimalsDiet}</p>
+            <p className="mt-1 text-xs text-stone-500">{t.noAnimalsDietDesc}</p>
+            <Link
+              href="/animals/new"
+              className="mt-4 inline-flex rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+            >
+              {t.addAnimal}
+            </Link>
+          </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {stats.animalDietPlans.map((animal) => (
+              <div
+                key={animal.id}
+                className="rounded-xl border border-stone-200 bg-stone-50/60 p-4"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-stone-900">
+                      {animal.name} &bull; {animal.breed}
+                    </p>
+                    <p className="text-xs text-stone-500">
+                      <span className="capitalize">{animal.species}</span> &bull;{" "}
+                      {animal.weightKg} kg &bull; {animal.milkLitresPerDay} L/day
+                      &bull; {goalLabels[animal.goal] || animal.goal}
+                    </p>
+                  </div>
+                  <Link
+                    href={`/animals/${animal.id}`}
+                    className="shrink-0 text-xs font-semibold text-emerald-700 hover:underline"
+                  >
+                    {t.openAnimal} &rarr;
+                  </Link>
+                </div>
+                <ul className="mt-3 divide-y divide-stone-200/70 text-sm">
+                  <li className="flex justify-between gap-3 py-1.5">
+                    <span className="text-stone-700">{t.wanda}</span>
+                    <span className="font-bold text-emerald-700">
+                      {animal.wandaKg} {t.kgPerDay}
+                    </span>
+                  </li>
+                  <li className="flex justify-between gap-3 py-1.5">
+                    <span className="text-stone-700">{t.greenFodder}</span>
+                    <span className="font-bold text-emerald-700">
+                      {animal.greenFodderKg} {t.kgPerDay}
+                    </span>
+                  </li>
+                  <li className="flex justify-between gap-3 py-1.5">
+                    <span className="text-stone-700">{t.bhusa}</span>
+                    <span className="font-bold text-emerald-700">
+                      {animal.bhusaKg} {t.kgPerDay}
+                    </span>
+                  </li>
+                  <li className="flex justify-between gap-3 py-1.5">
+                    <span className="text-stone-700">{t.mineral}</span>
+                    <span className="font-bold text-emerald-700">
+                      {animal.mineralGrams} {t.gPerDay}
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Chart & Recent 5 Scans */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
