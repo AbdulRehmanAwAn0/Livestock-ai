@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AnimalForm from "@/components/AnimalForm";
+import { calculateDietPlan } from "@/lib/diet";
 
 const GOAL_LABELS = {
   milk: "Increase Milk",
@@ -17,6 +18,17 @@ export default function AnimalDetailClient({ animal }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
+
+  // Diet plan hamesha saved animal data se live calculate hota hai,
+  // taake profile add/edit karte hi plan nazar aaye (scan zaroori nahi).
+  let dietPlan = null;
+  if (Number(animal.weightKg) > 0) {
+    try {
+      dietPlan = calculateDietPlan(animal);
+    } catch {
+      dietPlan = null;
+    }
+  }
 
   async function handleDelete() {
     setError("");
@@ -169,6 +181,102 @@ export default function AnimalDetailClient({ animal }) {
               </dd>
             </div>
           </dl>
+        </div>
+      )}
+
+      {!editing && (
+        <div className="space-y-5 rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-bold text-stone-900">
+              Daily Diet Plan
+            </h2>
+            {dietPlan && (
+              <span className="text-xs font-medium text-stone-500">
+                Total Dry Matter: {dietPlan.dryMatterKg} kg/day
+              </span>
+            )}
+          </div>
+
+          {dietPlan ? (
+            <>
+              <p className="-mt-2 text-xs text-stone-500">
+                Based on {animal.weightKg} kg
+                {animal.gender === "female"
+                  ? `, ${animal.milkLitresPerDay} L/day milk`
+                  : ""}
+                {" &bull; "}Goal: {GOAL_LABELS[animal.goal] || animal.goal}. Edit
+                the profile and this plan updates automatically.
+              </p>
+
+              <div className="overflow-hidden rounded-xl border border-stone-200">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-stone-50 text-xs uppercase text-stone-500">
+                    <tr>
+                      <th className="px-4 py-2.5 font-semibold">Feed Item</th>
+                      <th className="px-4 py-2.5 text-right font-semibold">
+                        Daily Amount
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100">
+                    <tr>
+                      <td className="px-4 py-3 font-medium text-stone-800">
+                        Wanda (Concentrate)
+                      </td>
+                      <td className="px-4 py-3 text-right font-bold text-emerald-700">
+                        {dietPlan.wandaKg} kg/day
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-3 font-medium text-stone-800">
+                        Green Fodder (Barseem / Jowar)
+                      </td>
+                      <td className="px-4 py-3 text-right font-bold text-emerald-700">
+                        {dietPlan.greenFodderKg} kg/day
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-3 font-medium text-stone-800">
+                        Bhusa (Wheat Straw)
+                      </td>
+                      <td className="px-4 py-3 text-right font-bold text-emerald-700">
+                        {dietPlan.bhusaKg} kg/day
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-3 font-medium text-stone-800">
+                        Mineral Mixture
+                      </td>
+                      <td className="px-4 py-3 text-right font-bold text-emerald-700">
+                        {dietPlan.mineralGrams} g/day
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              {dietPlan.notes?.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-bold text-stone-900">
+                    Feeding Notes
+                  </h3>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-stone-600">
+                    {dietPlan.notes.map((note, idx) => (
+                      <li key={idx}>{note}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-xs text-stone-600">
+                <strong>Disclaimer:</strong> {dietPlan.disclaimer}
+              </div>
+            </>
+          ) : (
+            <p className="text-sm text-stone-600">
+              Add a valid weight to this profile to see the daily diet plan.
+            </p>
+          )}
         </div>
       )}
     </div>

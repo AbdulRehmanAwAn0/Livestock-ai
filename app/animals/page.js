@@ -93,10 +93,13 @@ export default async function AnimalsPage() {
                     ? `${animal.milkLitresPerDay} L/day`
                     : "Male"}
                 </span>
-                <span className="font-semibold text-emerald-700">
-                  {GOAL_LABELS[animal.goal] || animal.goal} &rarr;
+                <span className="font-medium text-stone-500">
+                  {GOAL_LABELS[animal.goal] || animal.goal}
                 </span>
               </div>
+              <span className="mt-3 inline-flex items-center justify-center rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white">
+                {t.getDietPlan || "Get Diet Plan"} &rarr;
+              </span>
             </Link>
           ))}
         </div>

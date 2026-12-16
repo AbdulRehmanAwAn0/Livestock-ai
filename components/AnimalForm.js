@@ -86,7 +86,8 @@ export default function AnimalForm({ mode = "create", initialData = null, onCanc
         router.refresh();
         if (onCancel) onCancel();
       } else {
-        router.push("/animals");
+        const newId = data.animal?._id || data.animal?.id;
+        router.push(newId ? `/animals/${newId}` : "/animals");
         router.refresh();
       }
     } catch {
