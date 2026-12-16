@@ -56,11 +56,7 @@ export default function ResultCard({ scan }) {
               <span className="rounded-full bg-emerald-50 px-3 py-0.5 text-xs font-semibold capitalize text-emerald-800">
                 {scan.species}
               </span>
-              {scan.manualFallbackUsed ? (
-                <span className="rounded-full bg-amber-100 px-3 py-0.5 text-xs font-semibold text-amber-800">
-                  Manual Entry ({confidencePct}% AI)
-                </span>
-              ) : (
+              {!scan.manualFallbackUsed && (
                 <span className="rounded-full bg-stone-100 px-3 py-0.5 text-xs font-semibold text-stone-700">
                   {confidencePct}% Confidence
                 </span>
