@@ -5,17 +5,70 @@ import Link from "next/link";
 import { BREED_SLIDES } from "@/components/breedImages";
 
 // Real breed photos (embedded data URIs), auto-swiping.
-// Swipe/drag, arrows and dots supported.
+// Seamless infinite loop: clones of the last/first slide sit at both ends,
+// so moving last -> first (or first -> last) keeps sliding in the same
+// direction; once the clone is reached we snap (no transition) to the
+// real slide. Swipe/drag, arrows and dots supported.
 const SLIDES = BREED_SLIDES;
+const EXTENDED = [SLIDES[SLIDES.length - 1], ...SLIDES, SLIDES[0]];
 
 export default function BreedCarousel({ t, loggedIn }) {
-  const [index, setIndex] = useState(0);
+  // position in EXTENDED; real slides live at 1..SLIDES.length
+  const [pos, setPos] = useState(1);
+  const [animate, setAnimate] = useState(true);
   const [paused, setPaused] = useState(false);
   const touchX = useRef(null);
+  const mouseX = useRef(null);
+  const animating = useRef(false);
+
+  const active = (pos - 1 + SLIDES.length) % SLIDES.length;
 
   const go = useCallback((dir) => {
-    setIndex((i) => (i + dir + SLIDES.length) % SLIDES.length);
+    if (animating.current) return;
+    animating.current = true;
+    setAnimate(true);
+    setPos((p) => p + dir);
   }, []);
+
+  const goTo = useCallback((i) => {
+    if (animating.current || i + 1 === pos) return;
+    animating.current = true;
+    setAnimate(true);
+    setPos(i + 1);
+  }, [pos]);
+
+  // After sliding onto a clone, snap to the matching real slide with no
+  // transition so the loop continues forward seamlessly.
+  const normalize = useCallback(() => {
+    animating.current = false;
+    if (pos === 0) {
+      setAnimate(false);
+      setPos(SLIDES.length);
+    } else if (pos === SLIDES.length + 1) {
+      setAnimate(false);
+      setPos(1);
+    }
+  }, [pos]);
+
+  // Re-enable transition after a snap (double rAF so the snap paints first)
+  useEffect(() => {
+    if (animate) return undefined;
+    let raf2;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => setAnimate(true));
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+    };
+  }, [animate]);
+
+  // Fallback if transitionend never fires (e.g. tab hidden mid-slide)
+  useEffect(() => {
+    if (pos !== 0 && pos !== SLIDES.length + 1) return undefined;
+    const id = setTimeout(normalize, 800);
+    return () => clearTimeout(id);
+  }, [pos, normalize]);
 
   useEffect(() => {
     if (paused) return undefined;
@@ -35,30 +88,46 @@ export default function BreedCarousel({ t, loggedIn }) {
     touchX.current = null;
     setPaused(false);
   }
+  function onMouseDown(e) {
+    mouseX.current = e.clientX;
+  }
+  function onMouseUp(e) {
+    if (mouseX.current === null) return;
+    const dx = e.clientX - mouseX.current;
+    if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+    mouseX.current = null;
+  }
 
-  const slide = SLIDES[index];
+  const slide = SLIDES[active];
 
   return (
     <div
       className="relative overflow-hidden rounded-3xl border border-white/15 shadow-2xl shadow-black/40"
       onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      onMouseLeave={() => {
+        setPaused(false);
+        mouseX.current = null;
+      }}
+      onMouseDown={onMouseDown}
+      onMouseUp={onMouseUp}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       role="region"
       aria-label={t.carouselLabel}
     >
       <div
-        className="flex transition-transform duration-700 ease-out"
-        style={{ transform: `translateX(-${index * 100}%)` }}
+        className={`flex ${animate ? "transition-transform duration-700 ease-out" : ""}`}
+        style={{ transform: `translateX(-${pos * 100}%)` }}
+        onTransitionEnd={normalize}
         dir="ltr"
       >
-        {SLIDES.map((s) => (
+        {EXTENDED.map((s, i) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            key={s.breed}
+            key={`${s.breed}-${i}`}
             src={s.src}
-            alt={`${s.breed} ${s.speciesKey}`}
+            alt={i === 0 || i === EXTENDED.length - 1 ? "" : `${s.breed} ${s.speciesKey}`}
+            aria-hidden={i === 0 || i === EXTENDED.length - 1}
             className="aspect-[16/9] w-full shrink-0 object-cover"
             draggable={false}
           />
@@ -94,9 +163,9 @@ export default function BreedCarousel({ t, loggedIn }) {
           <button
             key={s.breed}
             type="button"
-            onClick={() => setIndex(i)}
+            onClick={() => goTo(i)}
             aria-label={s.breed}
-            className={`h-2 rounded-full transition-all ${i === index ? "w-6 bg-[#f97316]" : "w-2 bg-white/60 hover:bg-white"}`}
+            className={`h-2 rounded-full transition-all ${i === active ? "w-6 bg-[#f97316]" : "w-2 bg-white/60 hover:bg-white"}`}
           />
         ))}
       </div>

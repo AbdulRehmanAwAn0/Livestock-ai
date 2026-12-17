@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ResultCard from "@/components/ResultCard";
 import { BUFFALO_BREEDS, COW_BREEDS, GOAL_OPTIONS } from "@/lib/constants";
+import { getTranslations } from "@/lib/i18n";
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
-const ALLOWED_TYPES = ["image/jpeg", "image/png"];
+// Original photo (camera shots are often >5 MB) — it is compressed to a
+// max-1280px JPEG in the browser before upload, so only a generous cap here.
+const MAX_FILE_BYTES = 20 * 1024 * 1024; // 20 MB
 
 // Browser mein photo ko max 1280px tak compress karna + chhoti thumbnail banana
 function compressImageInBrowser(file) {
@@ -71,7 +73,10 @@ function compressImageInBrowser(file) {
   });
 }
 
-export default function ScanClient({ animals = [], initialManual = false }) {
+export default function ScanClient({ animals = [], initialManual = false, initialCamera = false, lang = "en" }) {
+  const t = getTranslations(lang).scan;
+  const cameraInputRef = useRef(null);
+  const fileInputRef = useRef(null);
   const [selectedAnimalId, setSelectedAnimalId] = useState("");
   const [fileSizeBytes, setFileSizeBytes] = useState(0);
   const [mimeType, setMimeType] = useState("image/jpeg");
@@ -98,6 +103,14 @@ export default function ScanClient({ animals = [], initialManual = false }) {
   const [milkLitresPerDay, setMilkLitresPerDay] = useState("0");
   const [isPregnant, setIsPregnant] = useState(false);
   const [goal, setGoal] = useState("milk");
+
+  useEffect(() => {
+    // Arrived via /scan?camera=1 — try to open the camera straight away.
+    // Some browsers block this without a tap; the Take a Photo button below
+    // remains as the one-tap fallback.
+    if (initialCamera && !initialManual) cameraInputRef.current?.click();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const breedChoices =
     species === "buffalo"
@@ -152,26 +165,28 @@ export default function ScanClient({ animals = [], initialManual = false }) {
   async function handleFileChange(e) {
     setError("");
     const file = e.target.files?.[0];
+    e.target.value = ""; // allow retaking / reselecting the same photo
     if (!file) return;
 
-    // Client-side type & size check
-    if (!ALLOWED_TYPES.includes(file.type)) {
+    // Client-side type & size check (camera + gallery share this flow)
+    if (file.type && !file.type.startsWith("image/")) {
       setImageBase64("");
       setPreviewUrl("");
-      setError("Only JPG and PNG images are allowed.");
+      setError("Please choose an image file (JPG or PNG).");
       return;
     }
 
     if (file.size > MAX_FILE_BYTES) {
       setImageBase64("");
       setPreviewUrl("");
-      setError("Image is too large. Maximum allowed size is 5 MB.");
+      setError("Image is too large. Maximum allowed size is 20 MB.");
       return;
     }
 
     try {
       const compressed = await compressImageInBrowser(file);
-      setFileSizeBytes(file.size);
+      // Server validates the uploaded (compressed) size, not the original
+      setFileSizeBytes(Math.round((compressed.imageBase64.length * 3) / 4));
       setMimeType(compressed.mimeType);
       setImageBase64(compressed.imageBase64);
       setPreviewUrl(compressed.previewUrl);
@@ -184,7 +199,7 @@ export default function ScanClient({ animals = [], initialManual = false }) {
   async function handleAnalyze() {
     setError("");
     if (!imageBase64) {
-      setError("Please select a JPG or PNG photo first.");
+      setError("Please take or choose a photo first.");
       return;
     }
 
@@ -326,20 +341,55 @@ export default function ScanClient({ animals = [], initialManual = false }) {
             </div>
           )}
 
-          <div>
-            <label
-              htmlFor="animal-photo"
-              className="block text-sm font-medium text-stone-700"
-            >
-              Upload Cow or Buffalo Photo (JPG or PNG, max 5 MB)
-            </label>
+          <div dir={lang === "ur" ? "rtl" : "ltr"}>
+            <p className="block text-sm font-medium text-stone-700">{t.photoLabel}</p>
+            {/* Hidden inputs: camera (capture) + gallery/file share handleFileChange */}
             <input
+              ref={cameraInputRef}
+              id="animal-camera"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+            <input
+              ref={fileInputRef}
               id="animal-photo"
               type="file"
-              accept="image/jpeg,image/png"
+              accept="image/jpeg,image/png,image/webp"
               onChange={handleFileChange}
-              className="mt-2 block w-full cursor-pointer rounded-xl border border-stone-300 bg-stone-50 p-3 text-sm text-stone-700 file:mr-4 file:rounded-lg file:border-0 file:bg-emerald-700 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-emerald-800"
+              className="hidden"
             />
+            <div className="mt-2 grid grid-cols-3 gap-2 sm:gap-3">
+              <button
+                type="button"
+                onClick={() => cameraInputRef.current?.click()}
+                className="flex flex-col items-center gap-1 rounded-xl bg-[#f97316] px-2 py-4 text-sm font-bold text-white transition hover:bg-[#ea580c]"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" /></svg>
+                {t.takePhoto}
+                <span className="text-[11px] font-medium opacity-90">{t.takePhotoHint}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex flex-col items-center gap-1 rounded-xl bg-emerald-700 px-2 py-4 text-sm font-bold text-white transition hover:bg-emerald-800"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
+                {t.chooseFile}
+                <span className="text-[11px] font-medium opacity-90">{t.chooseFileHint}</span>
+              </button>
+              <button
+                type="button"
+                onClick={startManualEntry}
+                className="flex flex-col items-center gap-1 rounded-xl border border-emerald-700 bg-white px-2 py-4 text-sm font-bold text-emerald-800 transition hover:bg-emerald-50"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /></svg>
+                {t.manualEntry}
+                <span className="text-[11px] font-medium opacity-80">{t.manualHint}</span>
+              </button>
+            </div>
           </div>
 
           {previewUrl && (
@@ -360,9 +410,6 @@ export default function ScanClient({ animals = [], initialManual = false }) {
             className="w-full rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 disabled:opacity-60"
           >
             {analyzing ? "Analyzing photo with AI..." : "Analyze Photo"}
-          </button>
-          <button type="button" onClick={startManualEntry} className="w-full rounded-xl border border-emerald-700 bg-white px-5 py-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">
-            No photo? Enter details manually & get diet plan
           </button>
         </div>
       )}

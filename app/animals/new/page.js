@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentLanguage, getCurrentUser } from "@/lib/auth";
 import AnimalForm from "@/components/AnimalForm";
 
 export default async function NewAnimalPage() {
@@ -8,6 +8,7 @@ export default async function NewAnimalPage() {
   if (!user) {
     redirect("/login");
   }
+  const lang = await getCurrentLanguage(user);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
@@ -25,7 +26,7 @@ export default async function NewAnimalPage() {
         </p>
 
         <div className="mt-6">
-          <AnimalForm mode="create" />
+          <AnimalForm mode="create" lang={lang} />
         </div>
       </div>
     </div>

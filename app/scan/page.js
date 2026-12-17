@@ -43,7 +43,7 @@ export default async function ScanPage({ searchParams }) {
         <p className="mt-1 text-sm text-stone-600">{t.subtitle}</p>
       </div>
 
-      <ScanClient animals={animals} initialManual={params?.manual === "1"} />
+      <ScanClient animals={animals} initialManual={params?.manual === "1"} initialCamera={params?.camera === "1"} lang={lang} />
     </div>
   );
 }
