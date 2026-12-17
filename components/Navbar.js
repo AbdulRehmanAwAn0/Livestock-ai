@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { getTranslations } from "@/lib/i18n";
 
 // Mobile-first Navbar: login state aur language preference (EN/UR) ke hisab se
-export default function Navbar({ user, lang = "en" }) {
+export default function Navbar({ user, lang = "en", isAdmin = false }) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -90,6 +90,14 @@ export default function Navbar({ user, lang = "en" }) {
               >
                 {t.animals}
               </Link>
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  className="rounded-full bg-[#f97316] px-3.5 py-1.5 text-sm font-bold text-white transition-colors hover:bg-[#ea580c]"
+                >
+                  Admin
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={handleLogout}
@@ -200,6 +208,15 @@ export default function Navbar({ user, lang = "en" }) {
                 >
                   {t.animals}
                 </Link>
+                {isAdmin && (
+                  <Link
+                    href="/admin"
+                    onClick={() => setMenuOpen(false)}
+                    className="rounded-lg bg-[#f97316] px-3 py-2 text-sm font-bold text-white hover:bg-[#ea580c]"
+                  >
+                    Admin
+                  </Link>
+                )}
                 <button
                   type="button"
                   onClick={handleLogout}

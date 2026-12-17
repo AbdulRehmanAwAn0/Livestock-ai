@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import { getCurrentLanguage, getCurrentUser } from "@/lib/auth";
+import { isAdminUser } from "@/lib/admin";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -33,7 +34,7 @@ export default async function RootLayout({ children }) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#f7f3e8] text-stone-900">
-        <Navbar user={user} lang={lang} />
+        <Navbar user={user} lang={lang} isAdmin={isAdminUser(user)} />
         <main className="flex-1">{children}</main>
         <footer dir={lang === "ur" ? "rtl" : "ltr"} className="border-t border-emerald-950 bg-[#0b2e1f] px-4 py-6 text-center text-xs text-emerald-100/80">
           {lang === "ur"

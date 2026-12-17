@@ -50,6 +50,9 @@ npm run dev
 | `AUTH_SECRET` | Long random string for signing session cookies |
 | `GEMINI_API_KEY` | API key from Google AI Studio |
 | `AI_MODEL` | `gemini-2.5-flash` |
+| `ADMIN_EMAILS` | Comma-separated admin emails allowed to open `/admin` |
+
+Admin dashboard: set `ADMIN_EMAILS` to your own email in Vercel → Settings → Environment Variables, redeploy, then login with that email and open `/admin` (an **Admin** link appears in the navbar). Non-admin users get a 403 page.
 
 Never commit `.env.local` or real keys to GitHub. `.env.example` contains names only.
 

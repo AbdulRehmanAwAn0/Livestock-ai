@@ -46,6 +46,7 @@ Ye `AUTH_SECRET` hai.
    - `AUTH_SECRET` = Step 4 wali string
    - `GEMINI_API_KEY` = Step 3 wali nayi key
    - `AI_MODEL` = `gemini-2.5-flash`
+   - `ADMIN_EMAILS` = tumhara apna email (admin dashboard `/admin` ke liye; zyada admins hon to comma se alag karo)
 4. Deploy dabao. Tumhara apna live link banega, masalan `nutriherd-xxxx.vercel.app`.
 5. Env variable kabhi change karo to Vercel mein **Redeploy** lazmi karna, warna purani value chalti rahegi.
 
