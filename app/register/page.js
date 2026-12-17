@@ -1,8 +1,8 @@
 "use client";
 
 const TEXT = {
-  en: { title: "Create Account", sub: "Join NutriHerd and plan the right feed for your animals.", name: "Full Name", namePh: "e.g. Muhammad Ali", email: "Email Address", confirmEmail: "Confirm Email Address", emailHint: "Use your real, official email — fake or temporary emails are not allowed.", mismatch: "Email addresses do not match. Please check and re-enter.", useSuggestion: "Use", password: "Password", ph: "At least 6 characters", btn: "Create Account", loading: "Creating account...", have: "Already have an account?", login: "Login" },
-  ur: { title: "اکاؤنٹ بنائیں", sub: "جانوروں کے اسکین اور روزانہ خوراک کے پلان محفوظ کرنے کے لیے رجسٹر کریں۔", name: "پورا نام", namePh: "مثلاً محمد علی", email: "ای میل ایڈریس", confirmEmail: "ای میل دوبارہ لکھیں", emailHint: "اپنا اصل، سرکاری ای میل استعمال کریں — جعلی یا عارضی ای میل قبول نہیں۔", mismatch: "دونوں ای میل ایک جیسے نہیں ہیں۔ براہ کرم چیک کر کے دوبارہ لکھیں۔", useSuggestion: "استعمال کریں", password: "پاس ورڈ", ph: "کم از کم 6 حروف", btn: "اکاؤنٹ بنائیں", loading: "اکاؤنٹ بن رہا ہے...", have: "پہلے سے اکاؤنٹ ہے؟", login: "لاگ ان" },
+  en: { title: "Create Account", sub: "Join NutriHerd and plan the right feed for your animals.", name: "Full Name", namePh: "e.g. Muhammad Ali", email: "Email Address", confirmEmail: "Confirm Email Address", emailHint: "Use your real, official email — fake or temporary emails are not allowed.", mismatch: "Email addresses do not match. Please check and re-enter.", useSuggestion: "Use", password: "Password", ph: "At least 6 characters", btn: "Create Account", loading: "Creating account...", have: "Already have an account?", login: "Login", showPassword: "Show password", hidePassword: "Hide password" },
+  ur: { title: "اکاؤنٹ بنائیں", sub: "جانوروں کے اسکین اور روزانہ خوراک کے پلان محفوظ کرنے کے لیے رجسٹر کریں۔", name: "پورا نام", namePh: "مثلاً محمد علی", email: "ای میل ایڈریس", confirmEmail: "ای میل دوبارہ لکھیں", emailHint: "اپنا اصل، سرکاری ای میل استعمال کریں — جعلی یا عارضی ای میل قبول نہیں۔", mismatch: "دونوں ای میل ایک جیسے نہیں ہیں۔ براہ کرم چیک کر کے دوبارہ لکھیں۔", useSuggestion: "استعمال کریں", password: "پاس ورڈ", ph: "کم از کم 6 حروف", btn: "اکاؤنٹ بنائیں", loading: "اکاؤنٹ بن رہا ہے...", have: "پہلے سے اکاؤنٹ ہے؟", login: "لاگ ان", showPassword: "پاس ورڈ دکھائیں", hidePassword: "پاس ورڈ چھپائیں" },
 };
 
 
@@ -10,6 +10,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { validateEmail } from "@/lib/email";
+import PasswordField from "@/components/PasswordField";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -121,21 +122,18 @@ export default function RegisterPage() {
             />
           </div>
 
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-stone-700">
-              {t.password}
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={t.ph}
-              className="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
-            />
-          </div>
+          <PasswordField
+            id="password"
+            label={t.password}
+            required
+            minLength={6}
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder={t.ph}
+            showLabel={t.showPassword}
+            hideLabel={t.hidePassword}
+          />
 
           <button
             type="submit"

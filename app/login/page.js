@@ -1,14 +1,15 @@
 "use client";
 
 const TEXT = {
-  en: { title: "Welcome Back", sub: "{t.sub}", email: "Email Address", password: "Password", ph: "Enter your password", btn: "Login", loading: "Signing in...", noAccount: "Don't have an account?", register: "Register" },
-  ur: { title: "خوش آمدید", sub: "اپنا فارم ڈیش بورڈ اور محفوظ ریکارڈ دیکھنے کے لیے لاگ ان کریں۔", email: "ای میل ایڈریس", password: "پاس ورڈ", ph: "اپنا پاس ورڈ لکھیں", btn: "لاگ ان", loading: "لاگ ان ہو رہا ہے...", noAccount: "اکاؤنٹ نہیں ہے؟", register: "رجسٹر کریں" },
+  en: { title: "Welcome Back", sub: "Login to see your farm dashboard and saved records.", email: "Email Address", password: "Password", ph: "Enter your password", btn: "Login", loading: "Signing in...", noAccount: "Don't have an account?", register: "Register", showPassword: "Show password", hidePassword: "Hide password" },
+  ur: { title: "خوش آمدید", sub: "اپنا فارم ڈیش بورڈ اور محفوظ ریکارڈ دیکھنے کے لیے لاگ ان کریں۔", email: "ای میل ایڈریس", password: "پاس ورڈ", ph: "اپنا پاس ورڈ لکھیں", btn: "لاگ ان", loading: "لاگ ان ہو رہا ہے...", noAccount: "اکاؤنٹ نہیں ہے؟", register: "رجسٹر کریں", showPassword: "پاس ورڈ دکھائیں", hidePassword: "پاس ورڈ چھپائیں" },
 };
 
 
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import PasswordField from "@/components/PasswordField";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -77,20 +78,17 @@ export default function LoginPage() {
             />
           </div>
 
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-stone-700">
-              {t.password}
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={t.ph}
-              className="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
-            />
-          </div>
+          <PasswordField
+            id="password"
+            label={t.password}
+            required
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder={t.ph}
+            showLabel={t.showPassword}
+            hideLabel={t.hidePassword}
+          />
 
           <button
             type="submit"

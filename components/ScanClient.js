@@ -104,6 +104,21 @@ export default function ScanClient({ animals = [], initialManual = false }) {
       ? [...BUFFALO_BREEDS, "Mixed/Unknown"]
       : [...COW_BREEDS, "Mixed/Unknown"];
 
+  // "Increase Milk" is only for female animals
+  const goalChoices =
+    gender === "male"
+      ? GOAL_OPTIONS.filter((g) => g.value !== "milk")
+      : GOAL_OPTIONS;
+
+  function handleGenderChange(nextGender) {
+    setGender(nextGender);
+    if (nextGender === "male") {
+      if (goal === "milk") setGoal("weight");
+      setMilkLitresPerDay("0");
+      setIsPregnant(false);
+    }
+  }
+
   function handleSpeciesChange(nextSpecies) {
     setSpecies(nextSpecies);
     const valid =
@@ -124,9 +139,13 @@ export default function ScanClient({ animals = [], initialManual = false }) {
       setGender(found.gender);
       setAgeYears(String(found.ageYears));
       setWeightKg(String(found.weightKg));
-      setMilkLitresPerDay(String(found.milkLitresPerDay || 0));
-      setIsPregnant(Boolean(found.isPregnant));
-      setGoal(found.goal);
+      setMilkLitresPerDay(
+        found.gender === "male" ? "0" : String(found.milkLitresPerDay || 0)
+      );
+      setIsPregnant(found.gender === "male" ? false : Boolean(found.isPregnant));
+      setGoal(
+        found.gender === "male" && found.goal === "milk" ? "weight" : found.goal
+      );
     }
   }
 
@@ -233,7 +252,7 @@ export default function ScanClient({ animals = [], initialManual = false }) {
             milkLitresPerDay:
               gender === "female" ? Number(milkLitresPerDay || 0) : 0,
             isPregnant: gender === "female" ? isPregnant : false,
-            goal,
+            goal: gender === "male" && goal === "milk" ? "weight" : goal,
           },
         }),
       });
@@ -437,7 +456,7 @@ export default function ScanClient({ animals = [], initialManual = false }) {
                 <select
                   id="scan-gender"
                   value={gender}
-                  onChange={(e) => setGender(e.target.value)}
+                  onChange={(e) => handleGenderChange(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-none focus:border-emerald-600"
                 >
                   <option value="female">Female</option>
@@ -533,7 +552,7 @@ export default function ScanClient({ animals = [], initialManual = false }) {
                 onChange={(e) => setGoal(e.target.value)}
                 className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-none focus:border-emerald-600"
               >
-                {GOAL_OPTIONS.map((g) => (
+                {goalChoices.map((g) => (
                   <option key={g.value} value={g.value}>
                     {g.label}
                   </option>

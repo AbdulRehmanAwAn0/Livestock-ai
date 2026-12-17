@@ -28,7 +28,11 @@ export default function AnimalForm({ mode = "create", initialData = null, onCanc
       : "0"
   );
   const [isPregnant, setIsPregnant] = useState(Boolean(initialData?.isPregnant));
-  const [goal, setGoal] = useState(initialData?.goal || "milk");
+  const [goal, setGoal] = useState(
+    initialData?.gender === "male" && initialData?.goal === "milk"
+      ? "weight"
+      : initialData?.goal || "milk"
+  );
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -36,6 +40,21 @@ export default function AnimalForm({ mode = "create", initialData = null, onCanc
     species === "buffalo"
       ? [...BUFFALO_BREEDS, "Mixed/Unknown"]
       : [...COW_BREEDS, "Mixed/Unknown"];
+
+  // "Increase Milk" is only for female animals
+  const goalChoices =
+    gender === "male"
+      ? GOAL_OPTIONS.filter((g) => g.value !== "milk")
+      : GOAL_OPTIONS;
+
+  function handleGenderChange(nextGender) {
+    setGender(nextGender);
+    if (nextGender === "male") {
+      if (goal === "milk") setGoal("weight");
+      setMilkLitresPerDay("0");
+      setIsPregnant(false);
+    }
+  }
 
   function handleSpeciesChange(nextSpecies) {
     setSpecies(nextSpecies);
@@ -62,7 +81,7 @@ export default function AnimalForm({ mode = "create", initialData = null, onCanc
       weightKg: Number(weightKg),
       milkLitresPerDay: gender === "female" ? Number(milkLitresPerDay || 0) : 0,
       isPregnant: gender === "female" ? isPregnant : false,
-      goal,
+      goal: gender === "male" && goal === "milk" ? "weight" : goal,
     };
 
     try {
@@ -163,7 +182,7 @@ export default function AnimalForm({ mode = "create", initialData = null, onCanc
           <select
             id="gender"
             value={gender}
-            onChange={(e) => setGender(e.target.value)}
+            onChange={(e) => handleGenderChange(e.target.value)}
             className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
           >
             <option value="female">Female</option>
@@ -251,7 +270,7 @@ export default function AnimalForm({ mode = "create", initialData = null, onCanc
           onChange={(e) => setGoal(e.target.value)}
           className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
         >
-          {GOAL_OPTIONS.map((g) => (
+          {goalChoices.map((g) => (
             <option key={g.value} value={g.value}>
               {g.label}
             </option>
