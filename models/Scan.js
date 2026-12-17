@@ -63,6 +63,24 @@ const ScanSchema = new mongoose.Schema({
     greenFodderKg: { type: Number, required: true },
     bhusaKg: { type: Number, required: true },
     mineralGrams: { type: Number, required: true },
+    // Plan tier jis par ye plan bana: basic / farmer (advanced) / farm (+calcium/vitamin)
+    tier: { type: String, enum: ["basic", "farmer", "farm"], default: "basic" },
+    lactationStage: { type: String, default: null },
+    calciumGrams: { type: Number, default: null },
+    vitaminGrams: { type: Number, default: null },
+    saltGrams: { type: Number, default: null },
+    advancedNotes: { type: [String], default: [] },
+    lockedFeatures: {
+      type: [
+        {
+          key: { type: String },
+          label: { type: String },
+          requiredPlan: { type: String },
+          _id: false,
+        },
+      ],
+      default: [],
+    },
     notes: { type: [String], default: [] },
     disclaimer: { type: String, required: true },
   },

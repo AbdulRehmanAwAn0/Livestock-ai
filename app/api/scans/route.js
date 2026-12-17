@@ -6,6 +6,7 @@ import { identifyAnimal } from "@/lib/ai";
 import { calculateDietPlan } from "@/lib/diet";
 import { scanIdentifySchema, scanSaveSchema } from "@/lib/validators";
 import Animal from "@/models/Animal";
+import { PLAN_EXPIRED_MESSAGE } from "@/lib/plans";
 import Scan from "@/models/Scan";
 
 const DAILY_SCAN_LIMIT = 20;
@@ -87,6 +88,15 @@ export async function POST(request) {
     }
 
     const body = await request.json();
+
+    // Plan gating: trial/plan khatam ho to scan identify aur diet plan dono
+    // band (402). Saved animals/history phir bhi dekh sakte hain.
+    if (!user.access?.active) {
+      return NextResponse.json(
+        { error: PLAN_EXPIRED_MESSAGE, code: "PLAN_EXPIRED", upgradeUrl: "/pricing" },
+        { status: 402 }
+      );
+    }
 
     if (body?.mode === "identify") {
       // 2. File validation (JPG/PNG, max 5 MB) — AI call se pehle
@@ -178,7 +188,7 @@ export async function POST(request) {
       }
 
       // 7. Hamara apna diet rule-engine (lib/diet.js)
-      const dietPlan = calculateDietPlan(formData);
+      const dietPlan = calculateDietPlan(formData, { tier: user.access.dietTier });
 
       // 8. Database mein save karein
       const scan = await Scan.create({

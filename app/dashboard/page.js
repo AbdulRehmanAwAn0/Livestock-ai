@@ -15,7 +15,7 @@ export default async function DashboardPage() {
 
   const lang = await getCurrentLanguage(user);
   const t = getTranslations(lang).dashboard;
-  const stats = await getUserStats(user.id);
+  const stats = await getUserStats(user.id, user.access);
 
   const goalLabels = {
     milk: t.milkGoal,
@@ -28,6 +28,24 @@ export default async function DashboardPage() {
       dir={lang === "ur" ? "rtl" : "ltr"}
       className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-12"
     >
+      {/* Plan banner: trial khatam hone wala ho ya plan expire ho gaya ho */}
+      {user.access && !user.access.isAdmin && (!user.access.active || (user.access.isTrial && user.access.daysLeft <= 1)) && (
+        <div className={`rounded-2xl border p-5 shadow-sm ${user.access.active ? "border-amber-200 bg-amber-50" : "border-red-200 bg-red-50"}`}>
+          <p className={`text-sm font-bold ${user.access.active ? "text-amber-900" : "text-red-900"}`}>
+            {user.access.active
+              ? lang === "ur"
+                ? `آپ کا مفت ٹرائل ${user.access.daysLeft} دن میں ختم ہو رہا ہے۔`
+                : `Your free trial ends in ${user.access.daysLeft} day${user.access.daysLeft === 1 ? "" : "s"}.`
+              : lang === "ur"
+                ? "آپ کا ٹرائل/پلان ختم ہو گیا ہے۔ اسکین اور خوراک پلان کے لیے پلان اپ گریڈ کریں۔ آپ کے محفوظ جانور اور ریکارڈ اب بھی موجود ہیں۔"
+                : "Your trial/plan has ended. Upgrade to continue scans and diet plans — your saved animals and history are still here."}
+          </p>
+          <Link href="/pricing" className="mt-3 inline-flex rounded-xl bg-[#f97316] px-4 py-2 text-sm font-bold text-white hover:bg-[#ea580c]">
+            {lang === "ur" ? "پلان دیکھیں — Basic Rs 5,000/مہینہ سے" : "See plans — Basic from Rs 5,000/month"}
+          </Link>
+        </div>
+      )}
+
       {/* Header Card */}
       <div className="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-8">
         <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
@@ -193,6 +211,22 @@ export default async function DashboardPage() {
                       {animal.mineralGrams} {t.gPerDay}
                     </span>
                   </li>
+                  {animal.calciumGrams != null && (
+                    <li className="flex justify-between gap-3 py-1.5">
+                      <span className="text-stone-700">Calcium (DCP)</span>
+                      <span className="font-bold text-emerald-700">
+                        {animal.calciumGrams} {t.gPerDay}
+                      </span>
+                    </li>
+                  )}
+                  {animal.vitaminGrams != null && (
+                    <li className="flex justify-between gap-3 py-1.5">
+                      <span className="text-stone-700">Vitamin Premix (A/D/E)</span>
+                      <span className="font-bold text-emerald-700">
+                        {animal.vitaminGrams} {t.gPerDay}
+                      </span>
+                    </li>
+                  )}
                 </ul>
               </div>
             ))}

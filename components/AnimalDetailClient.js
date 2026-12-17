@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AnimalForm from "@/components/AnimalForm";
 import { calculateDietPlan } from "@/lib/diet";
+import { DietExtraRows, PlanTierBadge } from "@/components/DietPlanExtras";
 
 const GOAL_LABELS = {
   milk: "Increase Milk",
@@ -12,7 +13,7 @@ const GOAL_LABELS = {
   weight: "Weight Gain",
 };
 
-export default function AnimalDetailClient({ animal }) {
+export default function AnimalDetailClient({ animal, access = null }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -21,10 +22,11 @@ export default function AnimalDetailClient({ animal }) {
 
   // Diet plan hamesha saved animal data se live calculate hota hai,
   // taake profile add/edit karte hi plan nazar aaye (scan zaroori nahi).
+  const planExpired = access && !access.active;
   let dietPlan = null;
-  if (Number(animal.weightKg) > 0) {
+  if (!planExpired && Number(animal.weightKg) > 0) {
     try {
-      dietPlan = calculateDietPlan(animal);
+      dietPlan = calculateDietPlan(animal, { tier: access?.dietTier || "basic" });
     } catch {
       dietPlan = null;
     }
@@ -191,8 +193,11 @@ export default function AnimalDetailClient({ animal }) {
               Daily Diet Plan
             </h2>
             {dietPlan && (
-              <span className="text-xs font-medium text-stone-500">
-                Total Dry Matter: {dietPlan.dryMatterKg} kg/day
+              <span className="flex items-center gap-2">
+                <PlanTierBadge tier={dietPlan.tier} />
+                <span className="text-xs font-medium text-stone-500">
+                  Total Dry Matter: {dietPlan.dryMatterKg} kg/day
+                </span>
               </span>
             )}
           </div>
@@ -251,6 +256,7 @@ export default function AnimalDetailClient({ animal }) {
                         {dietPlan.mineralGrams} g/day
                       </td>
                     </tr>
+                    <DietExtraRows dietPlan={dietPlan} />
                   </tbody>
                 </table>
               </div>
@@ -272,6 +278,19 @@ export default function AnimalDetailClient({ animal }) {
                 <strong>Disclaimer:</strong> {dietPlan.disclaimer}
               </div>
             </>
+          ) : planExpired ? (
+            <div className="rounded-xl border border-red-200 bg-red-50 p-4">
+              <p className="text-sm font-semibold text-red-900">
+                Your trial/plan has ended — diet plans are paused. Your animal
+                records are safe.
+              </p>
+              <Link
+                href="/pricing"
+                className="mt-3 inline-flex rounded-xl bg-[#f97316] px-4 py-2 text-sm font-bold text-white hover:bg-[#ea580c]"
+              >
+                Upgrade plan — Basic Rs 5,000/month
+              </Link>
+            </div>
           ) : (
             <p className="text-sm text-stone-600">
               Add a valid weight to this profile to see the daily diet plan.

@@ -46,6 +46,7 @@ export default function AdminDashboardClient({ data, adminEmail }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [users, setUsers] = useState(data.users);
+  const [planChoice, setPlanChoice] = useState({});
   const [scans, setScans] = useState(data.scans);
   const [animals, setAnimals] = useState(data.animals);
 
@@ -78,6 +79,39 @@ export default function AdminDashboardClient({ data, adminEmail }) {
       if (kind === "scans") setScans((prev) => prev.filter((s) => s.id !== id));
       if (kind === "animals") setAnimals((prev) => prev.filter((a) => a.id !== id));
       setMessage("Deleted successfully. Refreshing totals…");
+      router.refresh();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  async function handleSetPlan(user) {
+    const plan = planChoice[user.id] || "basic";
+    const label =
+      plan === "trial"
+        ? `Reset FREE trial (3 days) for ${user.email}?`
+        : `Activate ${plan.toUpperCase()} plan (+30 days) for ${user.email}? Only do this after receiving payment.`;
+    if (!window.confirm(label)) return;
+    setBusyId(user.id);
+    setError("");
+    setMessage("");
+    try {
+      const res = await fetch(`/api/admin/users/${user.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(body.error || "Plan update failed. Please try again.");
+        return;
+      }
+      setUsers((prev) =>
+        prev.map((u) => (u.id === user.id ? { ...u, ...body.user } : u))
+      );
+      setMessage(`Plan updated for ${user.email}: ${body.user.plan.toUpperCase()} (${body.user.planDaysLeft} days left).`);
       router.refresh();
     } catch {
       setError("Network error. Please try again.");
@@ -177,7 +211,7 @@ export default function AdminDashboardClient({ data, adminEmail }) {
           className="mb-4 w-full rounded-xl border border-stone-300 px-4 py-2.5 text-sm outline-none focus:border-emerald-600 sm:max-w-sm"
         />
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-sm">
+          <table className="w-full min-w-[860px] text-left text-sm">
             <thead>
               <tr className="border-b border-stone-200 text-xs uppercase tracking-wide text-stone-500">
                 <th className="py-2 pr-3">Name</th>
@@ -185,6 +219,7 @@ export default function AdminDashboardClient({ data, adminEmail }) {
                 <th className="py-2 pr-3">Joined</th>
                 <th className="py-2 pr-3">Animals</th>
                 <th className="py-2 pr-3">Scans</th>
+                <th className="py-2 pr-3">Plan</th>
                 <th className="py-2">Action</th>
               </tr>
             </thead>
@@ -203,6 +238,41 @@ export default function AdminDashboardClient({ data, adminEmail }) {
                   <td className="py-2.5 pr-3 text-stone-600">{formatDate(u.createdAt)}</td>
                   <td className="py-2.5 pr-3">{u.animalsCount}</td>
                   <td className="py-2.5 pr-3">{u.scansCount}</td>
+                  <td className="py-2.5 pr-3">
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase ${u.planActive ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-700"}`}>
+                      {u.isAdmin ? "Admin · Farm" : u.isTrial ? "Trial" : u.plan}
+                    </span>
+                    <span className="block text-xs text-stone-500">
+                      {u.isAdmin
+                        ? "always active"
+                        : u.planActive
+                          ? `${u.planDaysLeft} days left · ends ${formatDate(u.planExpiresAt)}`
+                          : `expired ${formatDate(u.planExpiresAt)}`}
+                    </span>
+                    {!u.isAdmin && (
+                      <span className="mt-1.5 flex items-center gap-1.5">
+                        <select
+                          value={planChoice[u.id] || "basic"}
+                          onChange={(e) => setPlanChoice((prev) => ({ ...prev, [u.id]: e.target.value }))}
+                          className="rounded-lg border border-stone-300 bg-white px-2 py-1 text-xs font-medium"
+                          aria-label={`Plan for ${u.email}`}
+                        >
+                          <option value="basic">Basic Rs 5,000 +30d</option>
+                          <option value="farmer">Farmer Rs 9,000 +30d</option>
+                          <option value="farm">Farm Rs 16,000 +30d</option>
+                          <option value="trial">Reset trial 3d</option>
+                        </select>
+                        <button
+                          type="button"
+                          disabled={busyId === u.id}
+                          onClick={() => handleSetPlan(u)}
+                          className="rounded-lg bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                        >
+                          {busyId === u.id ? "Saving…" : "Set plan"}
+                        </button>
+                      </span>
+                    )}
+                  </td>
                   <td className="py-2.5">
                     <button
                       type="button"
@@ -217,7 +287,7 @@ export default function AdminDashboardClient({ data, adminEmail }) {
               ))}
               {filteredUsers.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-4 text-center text-stone-500">
+                  <td colSpan={7} className="py-4 text-center text-stone-500">
                     No users match your search.
                   </td>
                 </tr>

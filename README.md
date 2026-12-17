@@ -51,8 +51,12 @@ npm run dev
 | `GEMINI_API_KEY` | API key from Google AI Studio |
 | `AI_MODEL` | `gemini-2.5-flash` |
 | `ADMIN_EMAILS` | Comma-separated admin emails allowed to open `/admin` |
+| `PAYMENT_WHATSAPP` | WhatsApp number (digits with country code, e.g. `923001234567`) shown on `/pricing` for payment screenshots |
+| `PAYMENT_ACCOUNT` | JazzCash/EasyPaisa account text shown on `/pricing` |
 
 Admin dashboard: set `ADMIN_EMAILS` to your own email in Vercel → Settings → Environment Variables, redeploy, then login with that email and open `/admin` (an **Admin** link appears in the navbar). Non-admin users get a 403 page.
+
+Pricing: new users get a 3-day free trial, then Basic Rs 5,000/month, Farmer Rs 9,000/month (advanced stage-aware feed formula), Farm Rs 16,000/month (everything + calcium & vitamin recommendations). Payment is manual for now: user pays via JazzCash/EasyPaisa, sends the screenshot, and the admin activates/extends the plan (+30 days) from the `/admin` users table. The pricing page shows JazzCash 03090192096 by default; set `PAYMENT_WHATSAPP` (and optionally `PAYMENT_ACCOUNT` to override) in Vercel and redeploy. Expired users can still log in and view saved animals/history, but scans and new diet plans are blocked until they upgrade.
 
 Never commit `.env.local` or real keys to GitHub. `.env.example` contains names only.
 

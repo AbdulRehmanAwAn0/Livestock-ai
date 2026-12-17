@@ -43,6 +43,19 @@ export default async function ScanPage({ searchParams }) {
         <p className="mt-1 text-sm text-stone-600">{t.subtitle}</p>
       </div>
 
+      {user.access && !user.access.active && (
+        <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-5">
+          <p className="text-sm font-bold text-red-900">
+            {lang === "ur"
+              ? "آپ کا ٹرائل/پلان ختم ہو گیا ہے۔ اسکین اور خوراک پلان کے لیے اپ گریڈ کریں۔"
+              : "Your trial/plan has ended. Upgrade to continue scans and diet plans."}
+          </p>
+          <a href="/pricing" className="mt-3 inline-flex rounded-xl bg-[#f97316] px-4 py-2 text-sm font-bold text-white hover:bg-[#ea580c]">
+            {lang === "ur" ? "پلان دیکھیں" : "See plans"}
+          </a>
+        </div>
+      )}
+
       <ScanClient animals={animals} initialManual={params?.manual === "1"} initialCamera={params?.camera === "1"} lang={lang} />
     </div>
   );

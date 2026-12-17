@@ -47,6 +47,8 @@ Ye `AUTH_SECRET` hai.
    - `GEMINI_API_KEY` = Step 3 wali nayi key
    - `AI_MODEL` = `gemini-2.5-flash`
    - `ADMIN_EMAILS` = tumhara apna email (admin dashboard `/admin` ke liye; zyada admins hon to comma se alag karo)
+   - `PAYMENT_WHATSAPP` = tumhara WhatsApp number country code ke sath, sirf digits (masalan `923001234567`) — pricing page par payment screenshot ke liye
+   - `PAYMENT_ACCOUNT` = JazzCash/EasyPaisa account ka text (masalan `JazzCash 0300-1234567`)
 4. Deploy dabao. Tumhara apna live link banega, masalan `nutriherd-xxxx.vercel.app`.
 5. Env variable kabhi change karo to Vercel mein **Redeploy** lazmi karna, warna purani value chalti rahegi.
 

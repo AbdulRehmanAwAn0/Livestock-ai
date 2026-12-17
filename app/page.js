@@ -93,7 +93,10 @@ export default async function HomePage() {
           <p className="mx-auto mt-3 max-w-xl text-center text-sm text-stone-600">{t.pricingNote}</p>
           <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
             {t.plans.map((plan, i) => (
-              <article key={plan.name} className={`rounded-3xl p-6 ${i === 0 ? "border-2 border-[#f97316] bg-[#fff7ed] shadow-lg" : "border border-stone-200 bg-[#f7f3e8]/60"}`}>
+              <article key={plan.name} className={`relative rounded-3xl p-6 ${i === 1 ? "border-2 border-[#f97316] bg-[#fff7ed] shadow-lg" : "border border-stone-200 bg-[#f7f3e8]/60"}`}>
+                {plan.badge && (
+                  <span className="absolute -top-3 start-6 rounded-full bg-[#f97316] px-3 py-1 text-[11px] font-black uppercase tracking-wide text-white">{plan.badge}</span>
+                )}
                 <h3 className="text-sm font-bold uppercase tracking-widest text-emerald-900">{plan.name}</h3>
                 <p className="mt-3 text-3xl font-black text-stone-900">{plan.price}</p>
                 <p className="text-xs font-medium uppercase tracking-wide text-stone-500">{plan.period}</p>
@@ -105,11 +108,9 @@ export default async function HomePage() {
                     </li>
                   ))}
                 </ul>
-                {i === 0 ? (
-                  <Link href={startHref} className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-[#f97316] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#ea580c]">{t.ctaButton}</Link>
-                ) : (
-                  <span className="mt-6 inline-flex w-full items-center justify-center rounded-full border border-stone-300 px-6 py-3 text-sm font-semibold text-stone-500">{plan.price}</span>
-                )}
+                <Link href={user ? "/pricing" : "/register"} className={`mt-6 inline-flex w-full items-center justify-center rounded-full px-6 py-3 text-sm font-bold transition ${i === 1 ? "bg-[#f97316] text-white hover:bg-[#ea580c]" : "border border-[#f97316] text-[#ea580c] hover:bg-[#fff7ed]"}`}>
+                  {user ? plan.price + " — " + (lang === "ur" ? "پلان منتخب کریں" : "Choose plan") : t.ctaButton}
+                </Link>
               </article>
             ))}
           </div>

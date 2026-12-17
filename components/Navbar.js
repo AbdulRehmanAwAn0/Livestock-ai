@@ -90,6 +90,12 @@ export default function Navbar({ user, lang = "en", isAdmin = false }) {
               >
                 {t.animals}
               </Link>
+              <Link
+                href="/pricing"
+                className="text-sm font-medium text-emerald-50/90 transition-colors hover:text-[#fb923c]"
+              >
+                {t.pricing}
+              </Link>
               {isAdmin && (
                 <Link
                   href="/admin"
@@ -207,6 +213,13 @@ export default function Navbar({ user, lang = "en", isAdmin = false }) {
                   className="rounded-lg px-3 py-2 text-sm font-medium text-emerald-50 hover:bg-white/10"
                 >
                   {t.animals}
+                </Link>
+                <Link
+                  href="/pricing"
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-emerald-50 hover:bg-white/10"
+                >
+                  {t.pricing}
                 </Link>
                 {isAdmin && (
                   <Link

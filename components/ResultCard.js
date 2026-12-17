@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DietExtraRows, PlanTierBadge } from "@/components/DietPlanExtras";
 
 const GOAL_LABELS = {
   milk: "Increase Milk",
@@ -56,6 +57,7 @@ export default function ResultCard({ scan }) {
               <span className="rounded-full bg-emerald-50 px-3 py-0.5 text-xs font-semibold capitalize text-emerald-800">
                 {scan.species}
               </span>
+              <PlanTierBadge tier={dietPlan.tier || "basic"} />
               {!scan.manualFallbackUsed && (
                 <span className="rounded-full bg-stone-100 px-3 py-0.5 text-xs font-semibold text-stone-700">
                   {confidencePct}% Confidence
@@ -156,6 +158,7 @@ export default function ResultCard({ scan }) {
                   {dietPlan.mineralGrams} g/day
                 </td>
               </tr>
+              <DietExtraRows dietPlan={dietPlan} />
             </tbody>
           </table>
         </div>

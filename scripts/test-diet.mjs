@@ -152,3 +152,55 @@ for (const tc of testCases) {
 }
 
 console.log("\nAll 5 diet engine tests passed!");
+
+// ---- Plan tiers: Farmer advanced formula + Farm calcium/vitamin ----
+const sahiwal = testCases[0].input; // 400 kg, 10 L, milk goal
+
+const basic = calculateDietPlan(sahiwal);
+assert.equal(basic.tier, "basic");
+assert.equal(basic.calciumGrams, null, "basic calcium locked");
+assert.equal(basic.lockedFeatures.length, 2, "basic locked preview rows");
+
+const farmer = calculateDietPlan(sahiwal, { tier: "farmer" });
+// Mid lactation (10 L): DM 3% = 12.0, wanda 5.5 + 0.25 = 5.75 -> 5.8
+// Green: (12 - 5.75*0.9) * 0.6 / 0.2 = 20.475 -> 20.5 ; Bhusa: *0.4/0.9 = 3.0
+assert.equal(farmer.tier, "farmer");
+assert.equal(farmer.lactationStage, "mid");
+assert.equal(farmer.dryMatterKg, 12.0, "farmer DM");
+assert.equal(farmer.wandaKg, 5.8, "farmer wanda");
+assert.equal(farmer.greenFodderKg, 20.5, "farmer green");
+assert.equal(farmer.bhusaKg, 3.0, "farmer bhusa");
+assert.equal(farmer.calciumGrams, null, "farmer calcium still locked");
+assert.equal(farmer.lockedFeatures.length, 1, "farmer locked calcium row");
+console.log("PASS: 6. Farmer advanced formula (mid lactation)");
+
+const farm = calculateDietPlan(sahiwal, { tier: "farm" });
+assert.equal(farm.wandaKg, farmer.wandaKg, "farm uses farmer formula");
+assert.equal(farm.calciumGrams, 100, "farm calcium 50 + 10L*5");
+assert.equal(farm.vitaminGrams, 35, "farm vitamin 25 + 10L");
+assert.equal(farm.saltGrams, 40, "farm salt 400kg/10");
+assert.equal(farm.lockedFeatures.length, 0, "farm nothing locked");
+console.log("PASS: 7. Farm calcium/vitamin/salt");
+
+const early = calculateDietPlan(testCases[1].input, "farmer"); // 550 kg, 15 L
+assert.equal(early.lactationStage, "early");
+assert.equal(early.dryMatterKg, 17.6, "early DM 3.2%");
+assert.equal(early.wandaKg, 8.0, "early wanda 7.5 + 0.5");
+console.log("PASS: 8. Farmer early/high-yield stage");
+
+const pregnant = calculateDietPlan(testCases[3].input, { tier: "farmer" }); // dry pregnant 440 kg
+assert.equal(pregnant.dryMatterKg, 11.9, "dry pregnant DM 2.7%");
+assert.equal(pregnant.wandaKg, 2.0, "pregnant wanda 1.5 + 0.5");
+console.log("PASS: 9. Farmer pregnancy extra");
+
+const capped = calculateDietPlan(
+  { species: "cow", breed: "Friesian", gender: "female", ageYears: 5, weightKg: 300, milkLitresPerDay: 30, isPregnant: false, goal: "milk" },
+  { tier: "farm" }
+);
+assert.equal(capped.wandaKg, 6.4, "wanda safety cap 60% of DM");
+assert.equal(capped.calciumGrams, 150, "calcium cap 150g");
+assert.equal(capped.vitaminGrams, 50, "vitamin cap 50g");
+assert.ok(capped.greenFodderKg >= 0 && capped.bhusaKg >= 0, "no negative fodder");
+console.log("PASS: 10. Safety caps (wanda/calcium/vitamin)");
+
+console.log("\nAll diet tier tests passed!");

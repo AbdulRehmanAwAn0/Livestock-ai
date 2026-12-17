@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/db";
 import { registerSchema } from "@/lib/validators";
 import { setSessionCookie } from "@/lib/auth";
 import User from "@/models/User";
+import { trialEndFrom } from "@/lib/plans";
 
 export async function POST(request) {
   try {
@@ -36,6 +37,10 @@ export async function POST(request) {
       email,
       passwordHash,
       preferredLanguage: "en",
+      // Naye user ko 3 din ka free trial (phir Basic Rs 5,000/month se shuru)
+      plan: "trial",
+      trialEndsAt: trialEndFrom(),
+      planExpiresAt: null,
     });
 
     const response = NextResponse.json(

@@ -55,7 +55,7 @@ export default async function AnimalDetailPage({ params }) {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
-      <AnimalDetailClient animal={serializedAnimal} />
+      <AnimalDetailClient animal={serializedAnimal} access={user.access} />
     </div>
   );
 }
