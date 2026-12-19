@@ -4,6 +4,9 @@ import { connectDB } from "@/lib/db";
 import { loginSchema } from "@/lib/validators";
 import { setSessionCookie } from "@/lib/auth";
 import User from "@/models/User";
+import { checkResendAllowed, isEmailVerified } from "@/lib/otp";
+import { issueAndSendOtp } from "@/lib/otpService";
+import { isEmailConfigured } from "@/lib/mailer";
 
 export async function POST(request) {
   try {
@@ -19,7 +22,7 @@ export async function POST(request) {
 
     await connectDB();
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email }).lean();
     if (!user) {
       return NextResponse.json(
         { error: "Invalid email or password." },
@@ -33,6 +36,32 @@ export async function POST(request) {
       return NextResponse.json(
         { error: "Invalid email or password." },
         { status: 401 }
+      );
+    }
+
+    // Purana user (field missing) = grandfathered verified, save kar do
+    if (user.emailVerified === undefined) {
+      await User.updateOne({ _id: user._id }, { $set: { emailVerified: true } });
+    }
+
+    // Unverified: session nahi, verify page par bhejo. Cooldown khatam ho
+    // to naya code bhi bhej do taake user atke nahi.
+    if (!isEmailVerified(user)) {
+      let emailConfigured = isEmailConfigured();
+      let emailSent = false;
+      if (checkResendAllowed(user).allowed) {
+        ({ sent: emailSent, configured: emailConfigured } =
+          await issueAndSendOtp(user));
+      }
+      return NextResponse.json(
+        {
+          error: "Please verify your email first. We sent you a 6-digit code.",
+          needsVerification: true,
+          email: user.email,
+          emailConfigured,
+          emailSent,
+        },
+        { status: 403 }
       );
     }
 

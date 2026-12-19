@@ -120,6 +120,35 @@ export default function AdminDashboardClient({ data, adminEmail }) {
     }
   }
 
+
+  async function handleVerifyUser(user) {
+    if (!window.confirm(`Manually verify email for ${user.email}? Only do this if you are sure this is their real email.`)) return;
+    setBusyId(user.id);
+    setError("");
+    setMessage("");
+    try {
+      const res = await fetch(`/api/admin/users/${user.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "verify" }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(body.error || "Verify failed. Please try again.");
+        return;
+      }
+      setUsers((prev) =>
+        prev.map((u) => (u.id === user.id ? { ...u, emailVerified: true } : u))
+      );
+      setMessage(`Email verified for ${user.email}. They can login now.`);
+      router.refresh();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setBusyId("");
+    }
+  }
+
   const t = data.totals;
   const cards = [
     { label: "Total Users", value: t.totalUsers },
@@ -234,7 +263,22 @@ export default function AdminDashboardClient({ data, adminEmail }) {
                       </span>
                     )}
                   </td>
-                  <td className="py-2.5 pr-3 text-stone-600">{u.email}</td>
+                  <td className="py-2.5 pr-3 text-stone-600">
+                    {u.email}
+                    <span className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${u.emailVerified ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
+                      {u.emailVerified ? "Verified" : "Unverified"}
+                    </span>
+                    {!u.emailVerified && (
+                      <button
+                        type="button"
+                        disabled={busyId === u.id}
+                        onClick={() => handleVerifyUser(u)}
+                        className="ml-2 rounded-lg bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                      >
+                        {busyId === u.id ? "Verifying…" : "Verify"}
+                      </button>
+                    )}
+                  </td>
                   <td className="py-2.5 pr-3 text-stone-600">{formatDate(u.createdAt)}</td>
                   <td className="py-2.5 pr-3">{u.animalsCount}</td>
                   <td className="py-2.5 pr-3">{u.scansCount}</td>

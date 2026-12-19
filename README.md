@@ -53,10 +53,14 @@ npm run dev
 | `ADMIN_EMAILS` | Comma-separated admin emails allowed to open `/admin` |
 | `PAYMENT_WHATSAPP` | WhatsApp number (digits with country code, e.g. `923001234567`) shown on `/pricing` for payment screenshots |
 | `PAYMENT_ACCOUNT` | JazzCash/EasyPaisa account text shown on `/pricing` |
+| `RESEND_API_KEY` | Resend API key for email OTP verification codes |
+| `EMAIL_FROM` | OTP sender, e.g. `NutriHerd <noreply@yourdomain.com>` (default `onboarding@resend.dev`, test only) |
 
 Admin dashboard: set `ADMIN_EMAILS` to your own email in Vercel → Settings → Environment Variables, redeploy, then login with that email and open `/admin` (an **Admin** link appears in the navbar). Non-admin users get a 403 page.
 
 Pricing: new users get a 3-day free trial, then Basic Rs 5,000/month, Farmer Rs 9,000/month (advanced stage-aware feed formula), Farm Rs 16,000/month (everything + calcium & vitamin recommendations). Payment is manual for now: user pays via JazzCash/EasyPaisa, sends the screenshot, and the admin activates/extends the plan (+30 days) from the `/admin` users table. The pricing page shows JazzCash 03090192096 by default; set `PAYMENT_WHATSAPP` (and optionally `PAYMENT_ACCOUNT` to override) in Vercel and redeploy. Expired users can still log in and view saved animals/history, but scans and new diet plans are blocked until they upgrade.
+
+Email OTP verification: registration sends a 6-digit code (10-minute expiry, 5 attempts, 60-second resend cooldown, max 5 codes/hour) via Resend; the account activates after entering the code on `/verify-email`. Setup: create a free account at resend.com, create an API key, set `RESEND_API_KEY` in Vercel → Settings → Environment Variables, and redeploy. Until a domain is verified in Resend, the default `onboarding@resend.dev` sender only delivers to your own Resend account email — verify your domain and set `EMAIL_FROM` for real users. If `RESEND_API_KEY` is missing, accounts are still created but no code is sent; the verify page tells the user to contact the admin, who can manually verify them from the `/admin` users table. Users registered before OTP are grandfathered as verified.
 
 Never commit `.env.local` or real keys to GitHub. `.env.example` contains names only.
 

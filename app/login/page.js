@@ -35,6 +35,12 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (!res.ok) {
+        if (data.needsVerification) {
+          router.push(
+            `/verify-email?email=${encodeURIComponent(data.email || email)}${data.emailConfigured === false ? "&configured=0" : ""}`
+          );
+          return;
+        }
         setError(data.error || "Login failed.");
         return;
       }

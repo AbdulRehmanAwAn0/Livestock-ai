@@ -49,6 +49,8 @@ Ye `AUTH_SECRET` hai.
    - `ADMIN_EMAILS` = tumhara apna email (admin dashboard `/admin` ke liye; zyada admins hon to comma se alag karo)
    - `PAYMENT_WHATSAPP` = tumhara WhatsApp number country code ke sath, sirf digits (masalan `923001234567`) — pricing page par payment screenshot ke liye
    - `PAYMENT_ACCOUNT` = JazzCash/EasyPaisa account ka text (masalan `JazzCash 0300-1234567`)
+   - `RESEND_API_KEY` = email OTP code bhejne ke liye. resend.com par free account banao → API Keys → Create API Key → key copy karke yahan dalo. Key na ho to naye user ko code nahi jayega; admin `/admin` se manually Verify kar sakta hai
+   - `EMAIL_FROM` = code bhejne wala address. Shuru mein khaali chhoro (default `onboarding@resend.dev`, sirf tumhare apne Resend email par test hoga). Real users ke liye Resend mein apna domain verify karke masalan `NutriHerd <noreply@yourdomain.com>` dalo
 4. Deploy dabao. Tumhara apna live link banega, masalan `nutriherd-xxxx.vercel.app`.
 5. Env variable kabhi change karo to Vercel mein **Redeploy** lazmi karna, warna purani value chalti rahegi.
 

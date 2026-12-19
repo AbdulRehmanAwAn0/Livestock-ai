@@ -71,6 +71,32 @@ export async function PATCH(request, { params }) {
     }
 
     const body = await request.json().catch(() => ({}));
+
+    // Manual email verification (jab email service configured na ho ya
+    // user ko code na mile): body { action: "verify" }
+    if (body?.action === "verify") {
+      await connectDB();
+      const target = await User.findById(id).select("_id").lean();
+      if (!target) {
+        return NextResponse.json({ error: "User not found." }, { status: 404 });
+      }
+      await User.updateOne(
+        { _id: id },
+        {
+          $set: {
+            emailVerified: true,
+            otpHash: null,
+            otpExpiresAt: null,
+            otpAttempts: 0,
+          },
+        }
+      );
+      return NextResponse.json({
+        ok: true,
+        user: { id: String(id), emailVerified: true },
+      });
+    }
+
     if (!PLAN_KEYS.includes(body?.plan)) {
       return NextResponse.json(
         { error: "Plan must be trial, basic, farmer or farm." },

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { DietExtraRows, PlanTierBadge } from "@/components/DietPlanExtras";
 
 const GOAL_LABELS = {
@@ -10,32 +9,6 @@ const GOAL_LABELS = {
 };
 
 export default function ResultCard({ scan }) {
-  const [feedback, setFeedback] = useState(scan.feedback || null);
-  const [savingFeedback, setSavingFeedback] = useState(false);
-  const [feedbackError, setFeedbackError] = useState("");
-
-  async function handleFeedback(value) {
-    setFeedbackError("");
-    setSavingFeedback(true);
-    try {
-      const res = await fetch(`/api/scans/${scan.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ feedback: value }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setFeedbackError(data.error || "Could not save feedback.");
-        return;
-      }
-      setFeedback(data.feedback);
-    } catch {
-      setFeedbackError("Network error while saving feedback.");
-    } finally {
-      setSavingFeedback(false);
-    }
-  }
-
   const confidencePct = Math.round((scan.confidence || 0) * 100);
   const { dietPlan, formData } = scan;
 
@@ -181,48 +154,6 @@ export default function ResultCard({ scan }) {
         <strong>Disclaimer:</strong> {dietPlan.disclaimer}
       </div>
 
-      {/* Accuracy Feedback */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-4">
-        <p className="text-sm font-medium text-stone-800">
-          Was this result accurate?
-        </p>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            disabled={savingFeedback}
-            onClick={() => handleFeedback("yes")}
-            className={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
-              feedback === "yes"
-                ? "bg-emerald-700 text-white"
-                : "border border-stone-300 bg-white text-stone-700 hover:bg-stone-100"
-            }`}
-          >
-            Yes
-          </button>
-          <button
-            type="button"
-            disabled={savingFeedback}
-            onClick={() => handleFeedback("no")}
-            className={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
-              feedback === "no"
-                ? "bg-red-600 text-white"
-                : "border border-stone-300 bg-white text-stone-700 hover:bg-stone-100"
-            }`}
-          >
-            No
-          </button>
-        </div>
-      </div>
-
-      {feedback && (
-        <p className="text-xs font-medium text-emerald-700">
-          Thank you! Your feedback ({feedback === "yes" ? "Yes" : "No"}) has been saved.
-        </p>
-      )}
-      {feedbackError && (
-        <p className="text-xs text-red-600">{feedbackError}</p>
-      )}
     </div>
   );
 }
